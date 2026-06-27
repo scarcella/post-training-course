@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Practical Lab — Tools, Models &amp; Experiments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --canvas: #e4e2dd; --canvas-soft: #ecebe7; --canvas-vlight: #f0edeb; --paper: #fbf8f1;
+    --ink: #2b2b2b; --ink-soft: #3d3b41; --muted: #9b9b9b; --line: #d6d4ce; --line-strong: #b6b3ac;
+    --accent: #7db9b6; --accent-strong: #6f9d9c; --lime: #acd92d;
+    --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --maxdoc: 740px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 15px; -webkit-font-smoothing: antialiased; color-scheme: light; }
+  ::selection { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  a { color: inherit; }
+  .shell { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--canvas); padding: 1.6rem 1.4rem 2.5rem; }
+  .wordmark { font-weight: 700; letter-spacing: 0.16em; font-size: 0.82rem; text-decoration: none; }
+  .wordmark span { color: var(--muted); font-weight: 500; }
+  .lesson-switch { display: flex; gap: 0.3rem; margin-top: 0.9rem; }
+  .lesson-switch a { flex: 1; text-align: center; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.01em; text-transform: uppercase; padding: 0.35rem 0.15rem; border: 1px solid var(--line-strong); border-radius: 4px; text-decoration: none; color: var(--ink-soft); transition: background-color 180ms ease, color 180ms ease; }
+  .lesson-switch a:hover { background: var(--ink); color: var(--canvas); }
+  .lesson-switch a.cur { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .side-eyebrow { margin: 1.8rem 0 0.7rem; text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .nav { list-style: none; margin: 0; padding: 0; }
+  .nav a { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.42rem 0.55rem; border-radius: 4px; text-decoration: none; color: var(--ink-soft); font-size: 0.82rem; font-weight: 500; line-height: 1.3; border: 1px solid transparent; transition: background-color 180ms ease, color 180ms ease; }
+  .nav a .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.72rem; min-width: 1.1rem; }
+  .nav a:hover, .nav a.active { background: var(--ink); color: var(--canvas); }
+  .nav a:hover .num, .nav a.active .num { color: var(--canvas); }
+  .side-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.7rem; color: var(--muted); line-height: 1.5; }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 2rem; background: color-mix(in srgb, var(--canvas) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .topbar .label { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .progress-track { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; max-width: 360px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--ink); transition: width 120ms linear; }
+  .doc { max-width: var(--maxdoc); margin: 0 auto; padding: 0 2rem 8rem; }
+  .hero { padding: 5rem 0 3rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .hero .kicker { text-transform: uppercase; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1.2rem; }
+  .hero h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.018em; font-size: 2.8rem; line-height: 1.08; margin: 0 0 1.1rem; }
+  .hero .standfirst { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 2rem; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { font-size: 0.72rem; font-weight: 500; padding: 0.28rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink-soft); font-family: var(--mono); }
+  section.module { padding-top: 2.6rem; scroll-margin-top: 70px; }
+  .mod-head { margin-bottom: 1.4rem; }
+  .mod-head .eyebrow { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.12em; color: var(--accent-strong); margin-bottom: 0.5rem; }
+  .mod-head h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; font-size: 1.95rem; line-height: 1.15; margin: 0; }
+  .prose { font-family: var(--serif); font-size: 1.06rem; line-height: 1.72; }
+  .prose p { margin: 0 0 1.15rem; }
+  .prose h3 { font-family: var(--serif); font-weight: 600; font-size: 1.28rem; letter-spacing: -0.012em; margin: 2.1rem 0 0.7rem; }
+  .prose h4 { font-family: var(--sans); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.6rem 0 0.6rem; }
+  .prose ul, .prose ol { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+  .prose li { margin: 0 0 0.5rem; }
+  .prose strong { font-weight: 700; }
+  .prose code { font-family: var(--mono); font-size: 0.82em; background: var(--canvas-soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.08em 0.34em; }
+  .prose a.ref { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .prose a.ref:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .callout { font-family: var(--sans); font-size: 0.92rem; line-height: 1.6; background: var(--canvas-soft); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.15rem; margin: 1.6rem 0; }
+  .callout .ctitle { text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--accent-strong); margin-bottom: 0.45rem; }
+  .callout.stack { border-left-color: var(--ink); background: var(--canvas-vlight); }
+  .callout.stack .ctitle { color: var(--ink); }
+  .callout.flag { border-left-color: #b08a3e; background: #f1ead9; }
+  .callout.flag .ctitle { color: #8a6a25; }
+  .callout p { margin: 0 0 0.6rem; }
+  .callout p:last-child { margin: 0; }
+  .callout code { font-family: var(--mono); font-size: 0.84em; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0.06em 0.3em; }
+  pre.code { font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; background: #211f1d; color: #e8e4dc; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.5rem 0; overflow-x: auto; }
+  pre.code .cm { color: #8f8a80; } pre.code .kw { color: #c8a26a; } pre.code .st { color: #9bbf8f; } pre.code .fn { color: #82b6c9; }
+  pre.code .lbl { display: block; font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8f8a80; margin-bottom: 0.6rem; }
+  .deftable { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; background: var(--paper); }
+  .defrow { display: grid; grid-template-columns: 168px 1fr; border-bottom: 1px solid var(--line); font-family: var(--sans); }
+  .defrow:last-child { border-bottom: none; }
+  .defrow .term { padding: 0.75rem 0.9rem; font-weight: 600; font-size: 0.8rem; background: var(--canvas-soft); border-right: 1px solid var(--line); font-family: var(--mono); }
+  .defrow .def { padding: 0.75rem 0.9rem; font-size: 0.87rem; line-height: 1.5; color: var(--ink-soft); }
+  .defrow .def a { color: var(--accent-strong); text-decoration: none; }
+  .defrow .def a:hover { color: var(--ink); }
+  .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.6rem 0; }
+  .flow .step { flex: 1 1 130px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.8rem; background: var(--paper); font-family: var(--sans); }
+  .flow .step .n { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+  .flow .step .t { font-weight: 600; font-size: 0.86rem; margin-bottom: 0.25rem; }
+  .flow .step .d { font-size: 0.78rem; line-height: 1.45; color: var(--ink-soft); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.6rem 0; }
+  .card { border: 1px solid var(--line-strong); border-radius: 8px; padding: 1rem 1.1rem; background: var(--paper); font-family: var(--sans); }
+  .card h5 { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.005em; }
+  .card h5 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .card h5 a:hover { color: var(--accent-strong); }
+  .card .tag { display: inline-block; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); border: 1px solid var(--line); border-radius: 3px; padding: 0.1rem 0.35rem; margin-bottom: 0.55rem; font-family: var(--mono); }
+  .card ul { margin: 0; padding-left: 1.1rem; font-size: 0.83rem; line-height: 1.5; color: var(--ink-soft); }
+  .card li { margin-bottom: 0.3rem; }
+  .card p { margin: 0; font-size: 0.83rem; line-height: 1.5; color: var(--ink-soft); }
+  .card a { color: var(--accent-strong); text-decoration: none; }
+  .card a:hover { color: var(--ink); }
+  .resources { list-style: none; padding: 0; margin: 1.2rem 0; font-family: var(--sans); }
+  .resources li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .resources li:last-child { border-bottom: none; }
+  .resources a { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
+  .resources a:hover { color: var(--ink); }
+  .resources .desc { color: var(--muted); }
+  .ladder { list-style: none; counter-reset: exp; padding: 0; margin: 1.4rem 0; font-family: var(--sans); }
+  .ladder li { position: relative; padding: 0.7rem 0 0.7rem 2.6rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; line-height: 1.5; }
+  .ladder li:last-child { border-bottom: none; }
+  .ladder li::before { counter-increment: exp; content: counter(exp); position: absolute; left: 0; top: 0.7rem; width: 1.7rem; height: 1.7rem; border: 1.5px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ladder li b { font-weight: 700; }
+  .ladder li .lk { color: var(--accent-strong); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .endnote { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .menu-toggle { display: none; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; z-index: 20; width: 290px; left: 0; top: 0; transform: translateX(-100%); transition: transform 220ms ease; box-shadow: 0 0 40px -10px rgba(0,0,0,0.2); }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); border-radius: 4px; padding: 0.35rem 0.6rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+    .menu-toggle:hover { background: var(--ink); color: var(--canvas); }
+    .doc { padding: 0 1.2rem 6rem; }
+    .hero h1 { font-size: 2.1rem; }
+    .cards { grid-template-columns: 1fr; }
+    .defrow { grid-template-columns: 120px 1fr; }
+  }
+  @media (max-width: 520px) { .topbar { padding: 0.6rem 1.2rem; } .progress-track { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="#top" class="wordmark">ADJUNCT <span>/ ml</span></a>
+    <div class="lesson-switch">
+      <a href="post-training-course.html">L·I</a>
+      <a href="post-training-course-2.html">L·II</a>
+      <a href="post-training-course-3.html">L·III</a>
+      <a class="cur" href="post-training-course-4.html">L·IV</a>
+    </div>
+    <div class="side-eyebrow">The Lab · Modules</div>
+    <ul class="nav" id="nav">
+      <li><a href="#m0"><span class="num">00</span> The experiment mindset</a></li>
+      <li><a href="#m1"><span class="num">01</span> The HuggingFace ecosystem</a></li>
+      <li><a href="#m2"><span class="num">02</span> Picking a model</a></li>
+      <li><a href="#m3"><span class="num">03</span> SFT &amp; LoRA libraries</a></li>
+      <li><a href="#m4"><span class="num">04</span> DPO &amp; RL libraries</a></li>
+      <li><a href="#m5"><span class="num">05</span> Data &amp; synthetic generation</a></li>
+      <li><a href="#m6"><span class="num">06</span> Evaluation &amp; tracking</a></li>
+      <li><a href="#m7"><span class="num">07</span> Serving &amp; rollouts</a></li>
+      <li><a href="#m8"><span class="num">08</span> Compute &amp; platforms</a></li>
+      <li><a href="#m9"><span class="num">09</span> Canonical examples to copy</a></li>
+      <li><a href="#m10"><span class="num">10</span> A starter experiment ladder</a></li>
+    </ul>
+    <div class="side-foot">A practical field guide to running small post-training experiments that concretise Lessons I–III. Tooling moves fast — treat versions as of early–mid 2026 and check each project's current docs.</div>
+  </aside>
+
+  <div class="main" id="top">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Modules</button>
+      <span class="label" id="crumb">The Practical Lab</span>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    </div>
+
+    <div class="doc">
+      <header class="hero">
+        <div class="kicker">Practical Lab · Lesson IV · Tools, Models &amp; Experiments · 11 Modules</div>
+        <h1>The Practical Lab</h1>
+        <p class="standfirst">The theory in Lessons I–III becomes intuition only when you run it. This lesson is the field guide: which small open models to fine-tune, which libraries do SFT / DPO / GRPO with the least friction, how to serve and evaluate the result, what compute it takes, and — most useful of all — the canonical public training repos to read and copy. No notebooks to babysit; just what to reach for and why.</p>
+        <div class="meta">
+          <span class="chip">HuggingFace</span>
+          <span class="chip">Unsloth · TRL</span>
+          <span class="chip">Axolotl</span>
+          <span class="chip">vLLM</span>
+          <span class="chip">Open-R1</span>
+          <span class="chip">single-GPU</span>
+        </div>
+      </header>
+
+      <!-- M0 -->
+      <section class="module" id="m0">
+        <div class="mod-head"><div class="eyebrow">Module 00 · Orientation</div><h2>The experiment mindset</h2></div>
+        <div class="prose">
+          <p>The goal of a first experiment is not a useful model — it is <em>seeing a principle move a number</em>. Pick the smallest model and dataset that can show the effect, run it end to end, and read the eval. A 0.5–4B model on a few thousand examples on a single GPU is enough to watch SFT lower a loss, DPO shift a win-rate, or GRPO raise a pass-rate. Scale comes <em>after</em> the loop works, never before.</p>
+          <h4>Three rules that save weeks</h4>
+          <ul>
+            <li><strong>Build the eval before the model.</strong> If you can't measure it, you can't tell whether your fine-tune helped or hurt (Lesson III, Module 01). A held-out set + one metric is enough to start.</li>
+            <li><strong>Change one thing at a time.</strong> New model <em>and</em> new data <em>and</em> new recipe = no signal. Hold two fixed.</li>
+            <li><strong>Get a tiny run green first.</strong> 50 steps on 100 examples to shake out the chat template, the data format, the OOM — <em>then</em> scale the run.</li>
+          </ul>
+          <div class="callout stack">
+            <div class="ctitle">The recommended default stack (start here)</div>
+            <p><strong>Model:</strong> Qwen3.5-4B (or 0.8–2B for laptops, 9B when you want more headroom). <strong>Train:</strong> Unsloth + TRL for SFT/LoRA &amp; DPO; TRL <code>GRPOTrainer</code> (or Unsloth GRPO) for RL. <strong>Data:</strong> a small HF dataset; distilabel if you generate your own. <strong>Eval:</strong> <code>lm-evaluation-harness</code> or <code>lighteval</code> + a quick LLM-judge. <strong>Track:</strong> Weights &amp; Biases (or Trackio). <strong>Serve/rollout:</strong> vLLM; Ollama/llama.cpp to poke the model locally. <strong>Compute:</strong> a free Colab/Kaggle T4 to start, a rented 4090/A100 when runs get real.</p>
+          </div>
+          <div class="callout flag">
+            <div class="ctitle">A note on freshness</div>
+            <p>Model names and library APIs move monthly. Everything here is accurate to early–mid 2026 as a <em>map</em>; before a real run, open the project's current README/changelog and the model card. The reasoning — why a tool fits a job — ages far better than the version number.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M1 -->
+      <section class="module" id="m1">
+        <div class="mod-head"><div class="eyebrow">Module 01 · The hub</div><h2>The HuggingFace ecosystem</h2></div>
+        <div class="prose">
+          <p>Nearly every small experiment lives on HuggingFace. It's worth knowing the pieces as distinct tools, because each shows up at a different stage.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Hub</div><div class="def">The registry of models, datasets, and Spaces. You pull a base model and a dataset from it and push your fine-tune back (public or private). Gated models (Llama, Gemma) need you to accept a license first.</div></div>
+            <div class="defrow"><div class="term">transformers</div><div class="def">The core library: load any model + tokenizer with <code>AutoModelForCausalLM</code> / <code>AutoTokenizer</code>. Everything else builds on it.</div></div>
+            <div class="defrow"><div class="term">datasets</div><div class="def">Streaming, memory-mapped dataset loading and mapping. Your SFT/DPO data is a <code>Dataset</code> of dicts; the trainers consume it directly.</div></div>
+            <div class="defrow"><div class="term">PEFT</div><div class="def">LoRA/QLoRA and friends — the <code>LoraConfig</code> you attach to a model. Used by every trainer below.</div></div>
+            <div class="defrow"><div class="term">TRL</div><div class="def">The post-training library: <code>SFTTrainer</code>, <code>DPOTrainer</code>, <code>GRPOTrainer</code>, reward modelling. The reference implementation the field standardises on.</div></div>
+            <div class="defrow"><div class="term">accelerate</div><div class="def">The launcher that puts a run on 1→N GPUs (and FSDP/DeepSpeed) without rewriting code. <code>accelerate launch train.py</code>.</div></div>
+            <div class="defrow"><div class="term">Spaces</div><div class="def">Free-ish hosted demos (Gradio/Streamlit). Good for sharing a fine-tune with the team without standing up infra.</div></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">The one gotcha that breaks first runs: chat templates</div>
+            <p>An instruct model expects its <em>exact</em> chat format (special tokens, role markers). Always format data with <code>tokenizer.apply_chat_template(...)</code> rather than hand-rolling strings, and mask the prompt tokens from the loss (Lesson I, Module 03). A surprising share of "my fine-tune got dumber" is just a wrong template or an unmasked prompt. Modern TRL handles much of this if you pass conversational data and the right flags — but verify the formatted string once by eye.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M2 -->
+      <section class="module" id="m2">
+        <div class="mod-head"><div class="eyebrow">Module 02 · The base</div><h2>Picking a model</h2></div>
+        <div class="prose">
+          <p>For experiments you want a <em>small, permissively-licensed, popular</em> base — popular means battle-tested templates, existing notebooks, and answered forum questions. As of mid-2026 the families below are the safe defaults — the latest generation is <strong>Qwen 3.5</strong> (Feb 2026, dense 0.8/2/4/9/27B + MoE, Apache-2.0, hybrid thinking, 262K ctx) and <strong>Gemma 4</strong> (Apr 2026, E2B/E4B/26B-A4B/31B, now Apache-2.0, 256K ctx, multimodal). Sizes and versions drift fast; the selection logic doesn't.</p>
+          <div class="cards">
+            <div class="card"><span class="tag">tiny · 0.5–2B</span><h5>Qwen3.5 (0.8B / 2B) · Gemma 4 E2B · SmolLM3</h5><p>Laptop / free-Colab tier. Fast iteration to debug a pipeline. <strong>SmolLM</strong> (HuggingFace) is fully open including data, ideal for learning; <strong>Qwen3.5-0.8B/2B</strong> are the strongest tiny defaults (0.8B fits &lt;2GB VRAM).</p></div>
+            <div class="card"><span class="tag">small · 3–9B</span><h5>Qwen3.5-4B / 9B · Gemma 4 E4B · Ministral-8B</h5><p>The sweet spot: real capability, QLoRA-trains on one 16–24GB GPU. <strong>Qwen3.5-4B</strong> is the recommended all-round experiment base; <strong>Qwen3.5-9B</strong> punches well above its size when you have the headroom — both Apache-2.0 with strong tooling support.</p></div>
+            <div class="card"><span class="tag">mid · 12–35B</span><h5>Qwen3.5-27B · Qwen3.5-35B-A3B (MoE) · Gemma 4 26B-A4B / 31B</h5><p>Serious single-node QLoRA (one 48–80GB GPU, or 2×24GB). The MoE variants (3–4B active) train/serve cheaper than their total size suggests. Use when a 4–9B has plateaued, not for first runs.</p></div>
+            <div class="card"><span class="tag">reasoning · RL</span><h5>Qwen3.5 "thinking" mode · DeepSeek-R1-Distill (1.5–8B)</h5><p>Qwen 3.5's <strong>hybrid thinking</strong> toggle gives long chain-of-thought from one checkpoint — a good <em>start point</em> for GRPO (Lesson I, Module 05). The R1-Distill-1.5B on GSM8K is still the canonical "GRPO on a laptop-ish GPU" demo.</p></div>
+          </div>
+          <h4>Selection checklist</h4>
+          <ul>
+            <li><strong>License:</strong> the current small leaders are conveniently all permissive — <strong>Qwen 3.5</strong> and <strong>Gemma 4</strong> are now both Apache-2.0, as are SmolLM, OLMo, Mistral, and DeepSeek (MIT). Older Llama/Gemma checkpoints carry community licenses with conditions — read them if you reach for one.</li>
+            <li><strong>Base vs instruct:</strong> SFT from a <em>base</em> model if you're teaching format from scratch; start from an <em>instruct</em> model if you only want to nudge behaviour (most common for small experiments).</li>
+            <li><strong>Tokenizer/template sanity:</strong> check the model card for the chat template and any required system prompt before you build data.</li>
+            <li><strong>Fully-open option:</strong> <strong>OLMo</strong> (AI2) and <strong>SmolLM</strong> publish data + recipe + checkpoints — the best choices when you want to understand <em>everything</em>, not just run it.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- M3 -->
+      <section class="module" id="m3">
+        <div class="mod-head"><div class="eyebrow">Module 03 · Supervised</div><h2>SFT &amp; LoRA libraries</h2></div>
+        <div class="prose">
+          <p>Five libraries dominate. They overlap heavily; the difference is the ergonomics ladder from "config file, no code" to "full control."</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Unsloth</div><div class="def">The fastest single-GPU path. Custom kernels give ~2× speed and big memory savings, so 8B QLoRA fits a free Colab. Drop-in with TRL. <strong>Best first choice</strong> for a beginner on one GPU; their notebook gallery is a curriculum in itself. <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener">github.com/unslothai/unsloth</a></div></div>
+            <div class="defrow"><div class="term">TRL</div><div class="def">HuggingFace's reference trainers (<code>SFTTrainer</code> etc.). Most documented, most examples, composes with PEFT/accelerate/Unsloth. The lingua franca — learn this even if you drive it through something else. <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener">github.com/huggingface/trl</a></div></div>
+            <div class="defrow"><div class="term">Axolotl</div><div class="def">Config-file-driven (one YAML = model + data + LoRA + schedule). No Python needed for standard runs; great for sweeping recipes and multi-GPU. The "I want to run lots of variants" tool. <a href="https://github.com/axolotl-ai-cloud/axolotl" target="_blank" rel="noopener">github.com/axolotl-ai-cloud/axolotl</a></div></div>
+            <div class="defrow"><div class="term">Llama-Factory</div><div class="def">Similar config-driven breadth with a Web UI; very broad model coverage and a gentle on-ramp for non-coders. <a href="https://github.com/hiyouga/LLaMA-Factory" target="_blank" rel="noopener">github.com/hiyouga/LLaMA-Factory</a></div></div>
+            <div class="defrow"><div class="term">torchtune</div><div class="def">PyTorch-native, hackable recipes; closest to the metal without writing a trainer from scratch. Pick it when you want to <em>read and modify</em> the training loop. <a href="https://github.com/pytorch/torchtune" target="_blank" rel="noopener">github.com/pytorch/torchtune</a></div></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">How to choose in one line</div>
+            <p><strong>One GPU, want it fast and easy →</strong> Unsloth (+TRL under the hood). <strong>Want to learn the canonical API →</strong> TRL directly. <strong>Want config-over-code and sweeps →</strong> Axolotl or Llama-Factory. <strong>Want to modify the loop →</strong> torchtune. They are not exclusive — most people start on Unsloth/TRL and graduate to Axolotl for scale.</p>
+          </div>
+          <p>The minimal mental model — TRL's API from Lesson I, Module 09 — is the same everywhere underneath:</p>
+          <pre class="code"><span class="lbl">the shape every SFT library wraps</span><span class="kw">from</span> trl <span class="kw">import</span> SFTTrainer, SFTConfig
+<span class="kw">from</span> peft <span class="kw">import</span> LoraConfig
+SFTTrainer(model=<span class="st">"Qwen/Qwen3-4B"</span>,
+           args=SFTConfig(packing=<span class="kw">True</span>, completion_only_loss=<span class="kw">True</span>),
+           peft_config=LoraConfig(r=<span class="st">16</span>, target_modules=<span class="st">"all-linear"</span>),
+           train_dataset=ds).train()   <span class="cm"># Unsloth swaps the model loader; the rest is identical</span></pre>
+        </div>
+      </section>
+
+      <!-- M4 -->
+      <section class="module" id="m4">
+        <div class="mod-head"><div class="eyebrow">Module 04 · Preference &amp; RL</div><h2>DPO &amp; RL libraries</h2></div>
+        <div class="prose">
+          <p>DPO is "SFT difficulty" — same stacks, a different trainer. GRPO/RL is a step up because it needs <em>generation in the loop</em> (rollouts), so the practical question becomes how the library handles fast sampling.</p>
+          <h4>Preference optimization (DPO / KTO / ORPO / SimPO)</h4>
+          <p>Just use <strong>TRL</strong> (<code>DPOTrainer</code>, <code>KTOTrainer</code>, <code>ORPOTrainer</code>) or <strong>Unsloth</strong>'s equivalents — same data-in, swap the loss (Lesson II, Module 03). A single GPU and a few thousand preference pairs is enough to watch a win-rate move. This is the cheapest "RL-flavoured" win and the right second experiment after SFT.</p>
+          <h4>GRPO / online RL</h4>
+          <div class="deftable">
+            <div class="defrow"><div class="term">TRL GRPOTrainer</div><div class="def">The easiest entry to GRPO. You write a Python reward function; it handles group sampling and the loss. Integrates vLLM for fast rollouts. <strong>Start here.</strong></div></div>
+            <div class="defrow"><div class="term">Unsloth GRPO</div><div class="def">Memory-optimised GRPO that famously runs on a single ~16GB GPU / free Colab — the lowest-friction way to <em>see</em> GRPO work on GSM8K-style tasks.</div></div>
+            <div class="defrow"><div class="term">verl</div><div class="def">Volcano Engine RL — a serious, scalable HybridFlow framework used in real research runs. Reach for it when single-GPU TRL/Unsloth has outgrown the task. <a href="https://github.com/volcengine/verl" target="_blank" rel="noopener">github.com/volcengine/verl</a></div></div>
+            <div class="defrow"><div class="term">OpenRLHF</div><div class="def">Mature, Ray+vLLM-based RLHF/RL at scale (PPO, GRPO, more). The production-leaning open option. <a href="https://github.com/OpenRLHF/OpenRLHF" target="_blank" rel="noopener">github.com/OpenRLHF/OpenRLHF</a></div></div>
+            <div class="defrow"><div class="term">SkyRL / prime-rl / NeMo-RL</div><div class="def">Agentic/long-horizon RL frameworks (Lesson I, Module 05/08). For multi-turn, tool-using, environment-based RL beyond single-completion rewards.</div></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">The realistic GRPO on-ramp</div>
+            <p>Take <strong>R1-Distill-Qwen-1.5B</strong>, a verifiable task (GSM8K: reward = answer correct + format correct), and <strong>Unsloth or TRL GRPOTrainer</strong>. This is the single most replicated small-RL experiment of the last year and the fastest way to internalise rollouts → reward → advantage. Then graduate to <strong>Open-R1</strong> (next module) for the full recipe, and verl/OpenRLHF only when you need scale.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M5 -->
+      <section class="module" id="m5">
+        <div class="mod-head"><div class="eyebrow">Module 05 · The fuel</div><h2>Data &amp; synthetic generation</h2></div>
+        <div class="prose">
+          <p>Data quality dominates (Lessons I–II). For experiments you have three sources, in increasing effort and payoff.</p>
+          <ul>
+            <li><strong>Off-the-shelf HF datasets</strong> — to debug a pipeline and reproduce a recipe. Canonical: <code>HuggingFaceH4/ultrachat_200k</code> &amp; <code>ultrafeedback_binarized</code> (SFT/DPO), <code>SmolTalk</code> (SmolLM's SFT mix), <code>OpenHermes</code>, GSM8K / MATH (verifiable RL), <code>allenai/tulu-3</code> mixes.</li>
+            <li><strong>Synthetic generation</strong> — when you need your <em>own</em> distribution. <strong>distilabel</strong> (Argilla/HF) is the standard pipeline library for generating + scoring + cleaning preference and SFT data with an LLM; <strong>Curator</strong> and bare API scripts also work. This is how you build the iterative/RGT targets from Lesson I, Module 03.</li>
+            <li><strong>Your own logs</strong> — the highest-value source for a real product: expert corrections turned into rules/targets. Curate ruthlessly; never train on un-verified self-generated data (Lesson III, Module 07 — model collapse).</li>
+          </ul>
+          <div class="callout">
+            <div class="ctitle">Curation beats collection</div>
+            <p>Three filters do most of the work (Lesson II, Module 04): quality/difficulty scoring (keep the top quantile), dedup (MinHash/embedding), and <strong>decontamination</strong> against your eval set. <strong>Argilla</strong> is the go-to tool for human review of small datasets; even an afternoon of eyeballing 200 examples catches format bugs no metric will.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M6 -->
+      <section class="module" id="m6">
+        <div class="mod-head"><div class="eyebrow">Module 06 · The verdict</div><h2>Evaluation &amp; tracking</h2></div>
+        <div class="prose">
+          <p>Without eval, a fine-tune is a vibe. Two layers: standardised benchmarks (is general ability intact?) and a task metric (did the thing I wanted improve?).</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">lm-eval-harness</div><div class="def">EleutherAI's standard — the harness behind the Open LLM Leaderboard. Run MMLU/GSM8K/etc. to check for the GAD/IFD regressions of Lesson III, Module 01. <a href="https://github.com/EleutherAI/lm-evaluation-harness" target="_blank" rel="noopener">EleutherAI/lm-evaluation-harness</a></div></div>
+            <div class="defrow"><div class="term">lighteval</div><div class="def">HuggingFace's lighter, hackable evaluator; pairs cleanly with the HF stack and custom tasks. <a href="https://github.com/huggingface/lighteval" target="_blank" rel="noopener">huggingface/lighteval</a></div></div>
+            <div class="defrow"><div class="term">inspect-ai</div><div class="def">UK AISI's framework for richer, agentic/graded evals and LLM-as-judge pipelines — best when "correct" needs a model or a tool to decide. <a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener">UKGovernmentBEIS/inspect_ai</a></div></div>
+            <div class="defrow"><div class="term">LLM-as-judge</div><div class="def">For open-ended quality: pairwise comparisons with position-swapping to fight bias (Lesson II, Module 10). MT-Bench / AlpacaEval-style harnesses, or roll your own with a strong judge model + a rubric.</div></div>
+            <div class="defrow"><div class="term">W&amp;B / Trackio</div><div class="def">Log loss, grad-norm, reward, KL, eval every run — non-negotiable for RL (Lesson II, Module 09). <strong>Weights &amp; Biases</strong> is the default; <strong>Trackio</strong> is HF's lightweight local alternative. Both wire into TRL with one flag.</div></div>
+          </div>
+          <div class="callout flag">
+            <div class="ctitle">The metric that matters is the one you built</div>
+            <p>Public benchmarks saturate and leak (Lesson I, Module 06). Your first real deliverable is a small <em>private</em> held-out set of real tasks with a clear metric. Track the public benchmark to catch regressions; trust your private set to judge success.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M7 -->
+      <section class="module" id="m7">
+        <div class="mod-head"><div class="eyebrow">Module 07 · Run it</div><h2>Serving &amp; rollouts</h2></div>
+        <div class="prose">
+          <p>You need inference twice: to <em>generate rollouts</em> during RL, and to <em>serve/poke</em> the trained model. Different tools for production-grade throughput vs. local tinkering.</p>
+          <div class="cards">
+            <div class="card"><span class="tag">throughput</span><h5><a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vLLM</a></h5><p>The default high-throughput engine — paged KV cache, continuous batching, <strong>multi-LoRA serving</strong> (Lesson I, Module 07), and the rollout backend TRL/verl/OpenRLHF plug into. Learn this one.</p></div>
+            <div class="card"><span class="tag">throughput</span><h5><a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">SGLang</a></h5><p>vLLM's main rival; excellent prefix-cache reuse and structured generation. Interchangeable with vLLM for most experiment purposes — try both, keep the faster.</p></div>
+            <div class="card"><span class="tag">local</span><h5><a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> · <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a></h5><p>Run a GGUF-quantised model on a laptop/Mac to chat with your fine-tune in one command. Perfect for the "does it feel different?" gut-check before a real eval.</p></div>
+            <div class="card"><span class="tag">local UI</span><h5>LM Studio</h5><p>A desktop GUI over llama.cpp — zero-code way for non-engineers on the team to try a model. Good for demos and stakeholder buy-in.</p></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">Export path</div>
+            <p>After LoRA training: <strong>merge</strong> the adapter into the base (or keep it separate for multi-LoRA serving), then push to the Hub. For local use, convert to <strong>GGUF</strong> and quantise (Q4_K_M is a fine default) — Unsloth and llama.cpp both do this in a step, and then Ollama runs it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M8 -->
+      <section class="module" id="m8">
+        <div class="mod-head"><div class="eyebrow">Module 08 · The hardware</div><h2>Compute &amp; platforms</h2></div>
+        <div class="prose">
+          <p>You do not need a cluster. Match the tier to the experiment.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Free: Colab / Kaggle</div><div class="def">A free T4 (16GB) runs Unsloth QLoRA on up to ~8B and even small GRPO. Kaggle gives ~30 weekly GPU hours and sometimes 2×T4. The right place for experiments 1–4 below. Zero cost, zero setup.</div></div>
+            <div class="defrow"><div class="term">Rented single GPU</div><div class="def"><strong>RunPod</strong>, <strong>Vast.ai</strong>, <strong>Lambda</strong> — rent a 4090/A100/H100 by the hour (roughly a few $/hr for a 24–80GB card; spot/community cheaper). The workhorse for real single-node runs. Pay only while training.</div></div>
+            <div class="defrow"><div class="term">Serverless / orchestrated</div><div class="def"><strong>Modal</strong> (Python-native, spins GPUs up per-job, great for sweeps and synthetic-data fan-out) and <strong>SkyPilot</strong> (run the same job across whatever cloud is cheapest). Best when you outgrow one box.</div></div>
+            <div class="defrow"><div class="term">Managed fine-tuning</div><div class="def"><strong>Together</strong>, <strong>Baseten</strong>, <strong>Predibase</strong>, <strong>Fireworks</strong> — upload data, get a fine-tune + endpoint, no infra (Lesson I, Module 08). Highest convenience, least control; good for SFT/DPO when you don't want to manage GPUs.</div></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">A sane cost ladder</div>
+            <p>Prove the loop on <strong>free Colab/Kaggle</strong> → move the real run to a <strong>rented single GPU</strong> for a few dollars → only reach for orchestration or managed APIs when an experiment graduates into something you'll run repeatedly. Most learning happens entirely in the first two tiers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M9 -->
+      <section class="module" id="m9">
+        <div class="mod-head"><div class="eyebrow">Module 09 · Stand on shoulders</div><h2>Canonical examples to copy</h2></div>
+        <div class="prose">
+          <p>The fastest way to learn is to read a complete, working, public training recipe and change one thing. These are the references the field actually uses — each is a full pipeline, not a toy.</p>
+          <div class="cards">
+            <div class="card"><span class="tag">full pipeline</span><h5><a href="https://github.com/huggingface/alignment-handbook" target="_blank" rel="noopener">HF Alignment Handbook</a></h5><p>The canonical SFT→DPO recipe (the Zephyr lineage) with configs and data. The single best "this is how a real post-training run is structured" repo.</p></div>
+            <div class="card"><span class="tag">reasoning RL</span><h5><a href="https://github.com/huggingface/open-r1" target="_blank" rel="noopener">Open-R1</a></h5><p>HuggingFace's open reproduction of the DeepSeek-R1 recipe — SFT on reasoning traces + GRPO with verifiable rewards. The reference for "how do I actually do reasoning RL."</p></div>
+            <div class="card"><span class="tag">notebooks</span><h5><a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener">Unsloth notebook gallery</a></h5><p>Dozens of ready Colabs: SFT, DPO, GRPO, continued pretraining, per model family. Open one, run it, then read why it works. The best hands-on starting point.</p></div>
+            <div class="card"><span class="tag">fully open</span><h5><a href="https://github.com/allenai/open-instruct" target="_blank" rel="noopener">AI2 Tülu / OLMo</a></h5><p>Open-instruct + the Tülu 3 report: a complete, documented, state-of-the-art open post-training pipeline (SFT, DPO, RLVR) with data and eval. Read the report like a textbook.</p></div>
+            <div class="card"><span class="tag">from scratch</span><h5><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank" rel="noopener">Raschka · LLMs-from-scratch</a></h5><p>Build the mechanics by hand, including an SFT and a preference-tuning chapter. For when you want the gears, not the wrapper. Pairs with Karpathy's <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>/nano-llm.</p></div>
+            <div class="card"><span class="tag">course</span><h5><a href="https://github.com/mlabonne/llm-course" target="_blank" rel="noopener">Labonne · LLM Course</a> &amp; <a href="https://huggingface.co/learn" target="_blank" rel="noopener">HF Learn</a></h5><p>Maxime Labonne's course and HuggingFace's free LLM/Alignment courses — structured paths through fine-tuning, quantization, and evaluation with runnable material.</p></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">Frontier write-ups worth reading as recipes</div>
+            <p>From the original resource list and Lessons I–III: <strong>DeepSWE</strong> (Together) and <strong>SkyRL</strong> for agentic GRPO at small scale; <strong>Cursor</strong>'s reports for reward-as-spec; the <strong>SmolLM</strong> blog posts for a fully-open small-model pipeline; <strong>Sebastian Raschka</strong>'s and <strong>Nathan Lambert</strong>'s (Interconnects) write-ups for digestible, current explanations of new methods.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M10 -->
+      <section class="module" id="m10">
+        <div class="mod-head"><div class="eyebrow">Module 10 · Do it</div><h2>A starter experiment ladder</h2></div>
+        <div class="prose">
+          <p>Ten small experiments, in order, each concretising a principle from Lessons I–III. Every one runs on a single GPU (most on free Colab) with the default stack. Do them in sequence; each adds exactly one new idea.</p>
+          <ol class="ladder">
+            <li><b>Hello-SFT.</b> LoRA-SFT Qwen3.5-2B on 1k ultrachat examples; confirm loss drops and the model follows your format. <span class="lk">→ L·I M03: the cross-entropy objective</span></li>
+            <li><b>Template break.</b> Re-run with the <em>wrong</em> chat template on purpose; watch eval collapse. Learn why <code>apply_chat_template</code> matters. <span class="lk">→ L·IV M01</span></li>
+            <li><b>Rank sweep.</b> Same SFT at LoRA rank 4 / 16 / 256; plot quality vs. trainable params. <span class="lk">→ L·I M03: rank is a capacity knob</span></li>
+            <li><b>Forgetting check.</b> Measure MMLU/GSM8K before and after a narrow SFT; quantify the GAD regression, then fix it by mixing in general data. <span class="lk">→ L·III M01</span></li>
+            <li><b>DPO win-rate.</b> DPO on ultrafeedback pairs; measure win-rate move with an LLM-judge. <span class="lk">→ L·I M04</span></li>
+            <li><b>Loss zoo.</b> Swap DPO → KTO → ORPO → SimPO on the same data; compare. <span class="lk">→ L·II M03</span></li>
+            <li><b>GRPO on GSM8K.</b> R1-Distill-1.5B, reward = correct+formatted; watch pass-rate climb and reasoning lengthen. <span class="lk">→ L·I M05</span></li>
+            <li><b>Reward hacking.</b> Reward "has an answer tag" without checking correctness; watch it game you. Then fix the reward. <span class="lk">→ L·I M06 / L·II M10</span></li>
+            <li><b>RL's Razor.</b> Match an SFT and an RL run to equal task gain; compare KL-to-base and retained general ability. <span class="lk">→ L·III M02</span></li>
+            <li><b>Merge two skills.</b> Train two LoRAs (e.g. a math one and a style one), merge via task arithmetic / TIES; check both skills survive. <span class="lk">→ L·II M07 / L·III M04</span></li>
+          </ol>
+          <div class="callout stack">
+            <div class="ctitle">If you only do one</div>
+            <p>Do <strong>#1, #4, and #7</strong>. SFT that lowers a loss, a forgetting measurement that makes the stability–plasticity trade real, and a GRPO run where reward shapes behaviour — those three give you working intuition for the entire series. Everything else is refinement.</p>
+          </div>
+
+          <div class="endnote">
+            <p><strong>On freshness &amp; honesty.</strong> Model names, library APIs, and platform prices in this lesson are accurate as a map of mid-2026 (Qwen 3.5 / Gemma 4 generation, verified June 2026) and <em>will</em> drift — new model versions ship every few months, so always check the project's current docs and the model card before a run. Recommendations favour popular, permissively-licensed, well-documented tools precisely because those age best and have the most help available when something breaks. Built for the Adjunct team · Lesson IV of the post-training series — the hands-on companion to I (core), II (frontier), and III (continual learning).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nav = document.getElementById('nav');
+  const links = Array.from(nav.querySelectorAll('a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const crumb = document.getElementById('crumb');
+  const progress = document.getElementById('progress');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        const active = links.find(a => a.getAttribute('href') === '#' + id);
+        if (active) crumb.textContent = active.textContent.replace(/^\d+\s*/, '').trim();
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+  function updateProgress() {
+    const h = document.documentElement;
+    progress.style.width = Math.min(100, Math.max(0, (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100)) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menuToggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) sidebar.classList.remove('open'); });
+</script>
+</body>
+</html>

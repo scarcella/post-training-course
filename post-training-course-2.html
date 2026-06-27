@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Post-Training II — Frontier &amp; Adjacent Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --canvas: #e4e2dd; --canvas-soft: #ecebe7; --canvas-vlight: #f0edeb; --paper: #fbf8f1;
+    --ink: #2b2b2b; --ink-soft: #3d3b41; --muted: #9b9b9b; --line: #d6d4ce; --line-strong: #b6b3ac;
+    --accent: #7db9b6; --accent-strong: #6f9d9c; --lime: #acd92d;
+    --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --maxdoc: 740px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 15px; -webkit-font-smoothing: antialiased; color-scheme: light; }
+  ::selection { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  a { color: inherit; }
+  .shell { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--canvas); padding: 1.6rem 1.4rem 2.5rem; }
+  .wordmark { font-weight: 700; letter-spacing: 0.16em; font-size: 0.82rem; text-decoration: none; }
+  .wordmark span { color: var(--muted); font-weight: 500; }
+  .lesson-switch { display: flex; gap: 0.3rem; margin-top: 0.9rem; }
+  .lesson-switch a { flex: 1; text-align: center; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.35rem; border: 1px solid var(--line-strong); border-radius: 4px; text-decoration: none; color: var(--ink-soft); transition: background-color 180ms ease, color 180ms ease; }
+  .lesson-switch a:hover { background: var(--ink); color: var(--canvas); }
+  .lesson-switch a.cur { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .side-eyebrow { margin: 1.8rem 0 0.7rem; text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .nav { list-style: none; margin: 0; padding: 0; }
+  .nav a { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.42rem 0.55rem; border-radius: 4px; text-decoration: none; color: var(--ink-soft); font-size: 0.82rem; font-weight: 500; line-height: 1.3; border: 1px solid transparent; transition: background-color 180ms ease, color 180ms ease; }
+  .nav a .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.72rem; min-width: 1.1rem; }
+  .nav a:hover, .nav a.active { background: var(--ink); color: var(--canvas); }
+  .nav a:hover .num, .nav a.active .num { color: var(--canvas); }
+  .side-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.7rem; color: var(--muted); line-height: 1.5; }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 2rem; background: color-mix(in srgb, var(--canvas) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .topbar .label { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .progress-track { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; max-width: 360px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--ink); transition: width 120ms linear; }
+  .doc { max-width: var(--maxdoc); margin: 0 auto; padding: 0 2rem 8rem; }
+  .hero { padding: 5rem 0 3rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .hero .kicker { text-transform: uppercase; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1.2rem; }
+  .hero h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.018em; font-size: 2.8rem; line-height: 1.08; margin: 0 0 1.1rem; }
+  .hero .standfirst { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 2rem; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { font-size: 0.72rem; font-weight: 500; padding: 0.28rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink-soft); font-family: var(--mono); }
+  section.module { padding-top: 2.6rem; scroll-margin-top: 70px; }
+  .mod-head { margin-bottom: 1.4rem; }
+  .mod-head .eyebrow { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.12em; color: var(--accent-strong); margin-bottom: 0.5rem; }
+  .mod-head h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; font-size: 1.95rem; line-height: 1.15; margin: 0; }
+  .prose { font-family: var(--serif); font-size: 1.06rem; line-height: 1.72; }
+  .prose p { margin: 0 0 1.15rem; }
+  .prose h3 { font-family: var(--serif); font-weight: 600; font-size: 1.28rem; letter-spacing: -0.012em; margin: 2.1rem 0 0.7rem; }
+  .prose h4 { font-family: var(--sans); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.6rem 0 0.6rem; }
+  .prose ul, .prose ol { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+  .prose li { margin: 0 0 0.5rem; }
+  .prose strong { font-weight: 700; }
+  .prose code { font-family: var(--mono); font-size: 0.82em; background: var(--canvas-soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.08em 0.34em; }
+  .prose a.ref { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .prose a.ref:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .eq { font-family: var(--serif); background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.6rem 1rem; margin: 1.4rem 0; overflow-x: auto; }
+  .eq .lbl { font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.1rem; }
+  .callout { font-family: var(--sans); font-size: 0.92rem; line-height: 1.6; background: var(--canvas-soft); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.15rem; margin: 1.6rem 0; }
+  .callout .ctitle { text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--accent-strong); margin-bottom: 0.45rem; }
+  .callout.derive { border-left-color: var(--ink); }
+  .callout.derive .ctitle { color: var(--ink); }
+  .callout p { margin: 0 0 0.6rem; }
+  .callout p:last-child { margin: 0; }
+  .callout code { font-family: var(--mono); font-size: 0.84em; background: var(--canvas-vlight); border: 1px solid var(--line); border-radius: 4px; padding: 0.06em 0.3em; }
+  pre.code { font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; background: #211f1d; color: #e8e4dc; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.5rem 0; overflow-x: auto; }
+  pre.code .cm { color: #8f8a80; } pre.code .kw { color: #c8a26a; } pre.code .st { color: #9bbf8f; } pre.code .fn { color: #82b6c9; }
+  pre.code .lbl { display: block; font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8f8a80; margin-bottom: 0.6rem; }
+  .deftable { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; background: var(--paper); }
+  .defrow { display: grid; grid-template-columns: 180px 1fr; border-bottom: 1px solid var(--line); font-family: var(--sans); }
+  .defrow:last-child { border-bottom: none; }
+  .defrow .term { padding: 0.75rem 0.9rem; font-weight: 600; font-size: 0.82rem; background: var(--canvas-soft); border-right: 1px solid var(--line); font-family: var(--mono); }
+  .defrow .def { padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); }
+  .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.6rem 0; }
+  .flow .step { flex: 1 1 130px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.8rem; background: var(--paper); font-family: var(--sans); }
+  .flow .step .n { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+  .flow .step .t { font-weight: 600; font-size: 0.86rem; margin-bottom: 0.25rem; }
+  .flow .step .d { font-size: 0.78rem; line-height: 1.45; color: var(--ink-soft); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.6rem 0; }
+  .card { border: 1px solid var(--line-strong); border-radius: 8px; padding: 1rem 1.1rem; background: var(--paper); font-family: var(--sans); }
+  .card h5 { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.005em; }
+  .card .tag { display: inline-block; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); border: 1px solid var(--line); border-radius: 3px; padding: 0.1rem 0.35rem; margin-bottom: 0.55rem; font-family: var(--mono); }
+  .card ul { margin: 0; padding-left: 1.1rem; font-size: 0.83rem; line-height: 1.5; color: var(--ink-soft); }
+  .card li { margin-bottom: 0.3rem; }
+  .case { border: 1px solid var(--line); border-radius: 8px; background: var(--canvas-vlight); padding: 1.1rem 1.25rem; margin: 1.6rem 0; font-family: var(--sans); }
+  .case .src { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .case h5 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 700; }
+  .case p { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.6; color: var(--ink-soft); }
+  .glossary { columns: 2; column-gap: 2rem; font-family: var(--sans); }
+  .glossary .g { break-inside: avoid; margin-bottom: 0.9rem; }
+  .glossary .g dt { font-weight: 600; font-size: 0.85rem; font-family: var(--mono); }
+  .glossary .g dd { margin: 0.15rem 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
+  .resources { list-style: none; padding: 0; margin: 1.2rem 0; font-family: var(--sans); }
+  .resources li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .resources li:last-child { border-bottom: none; }
+  .resources a { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
+  .resources a:hover { color: var(--ink); }
+  .resources .desc { color: var(--muted); }
+  .endnote { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .menu-toggle { display: none; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; z-index: 20; width: 290px; left: 0; top: 0; transform: translateX(-100%); transition: transform 220ms ease; box-shadow: 0 0 40px -10px rgba(0,0,0,0.2); }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); border-radius: 4px; padding: 0.35rem 0.6rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+    .menu-toggle:hover { background: var(--ink); color: var(--canvas); }
+    .doc { padding: 0 1.2rem 6rem; }
+    .hero h1 { font-size: 2.1rem; }
+    .cards { grid-template-columns: 1fr; }
+    .defrow { grid-template-columns: 120px 1fr; }
+    .glossary { columns: 1; }
+  }
+  @media (max-width: 520px) { .topbar { padding: 0.6rem 1.2rem; } .progress-track { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="#top" class="wordmark">ADJUNCT <span>/ ml</span></a>
+    <div class="lesson-switch">
+      <a href="post-training-course.html">L·I</a>
+      <a class="cur" href="post-training-course-2.html">L·II</a>
+      <a href="post-training-course-3.html">L·III</a>
+      <a href="post-training-course-4.html">L·IV</a>
+    </div>
+    <div class="side-eyebrow">Course Modules</div>
+    <ul class="nav" id="nav">
+      <li><a href="#m0"><span class="num">00</span> Where Lesson I ended</a></li>
+      <li><a href="#m1"><span class="num">01</span> Test-time compute &amp; reasoning</a></li>
+      <li><a href="#m2"><span class="num">02</span> Self-improvement loops</a></li>
+      <li><a href="#m3"><span class="num">03</span> The preference-optimization zoo</a></li>
+      <li><a href="#m4"><span class="num">04</span> Synthetic data &amp; curation</a></li>
+      <li><a href="#m5"><span class="num">05</span> Long-context architecture</a></li>
+      <li><a href="#m6"><span class="num">06</span> Distillation &amp; compression</a></li>
+      <li><a href="#m7"><span class="num">07</span> Model merging &amp; continual learning</a></li>
+      <li><a href="#m8"><span class="num">08</span> Agentic credit assignment</a></li>
+      <li><a href="#m9"><span class="num">09</span> Distributed training systems</a></li>
+      <li><a href="#m10"><span class="num">10</span> Alignment, safety &amp; eval</a></li>
+      <li><a href="#m11"><span class="num">11</span> Open problems · Glossary</a></li>
+    </ul>
+    <div class="side-foot">The second lesson: the frontier and the adjacent systems around the core pipeline of Lesson I. Same notation; heavier on architecture, data, and the research edge.</div>
+  </aside>
+
+  <div class="main" id="top">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Modules</button>
+      <span class="label" id="crumb">Post-Training II · Frontier</span>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    </div>
+
+    <div class="doc">
+      <header class="hero">
+        <div class="kicker">Technical Course · Lesson II · Frontier &amp; Adjacent Systems · 12 Modules</div>
+        <h1>Post-Training II — The Frontier</h1>
+        <p class="standfirst">Lesson I derived the core pipeline: SFT → preference optimization → RL, and the systems to serve it. This lesson covers everything orbiting that core — test-time compute and reasoning, self-improving data loops, the full preference-optimization family, long-context architecture, distillation, model merging, multi-turn credit assignment, distributed training, and the alignment/evaluation problems that decide whether any of it is safe to ship.</p>
+        <div class="meta">
+          <span class="chip">test-time compute</span>
+          <span class="chip">STaR / RFT</span>
+          <span class="chip">KTO·IPO·SimPO</span>
+          <span class="chip">RoPE / YaRN</span>
+          <span class="chip">model merging</span>
+          <span class="chip">FSDP / ZeRO</span>
+        </div>
+      </header>
+
+      <!-- M0 -->
+      <section class="module" id="m0">
+        <div class="mod-head"><div class="eyebrow">Module 00 · Bridge</div><h2>Where Lesson I ended</h2></div>
+        <div class="prose">
+          <p>Lesson I built one spine: the autoregressive likelihood, reweighted by supervision (SFT), by preferences (DPO), or by reward on rollouts (PPO/GRPO), then served under KV-cache constraints. That spine answers "how do we move \(\theta\)." This lesson answers the questions that surround it and increasingly dominate frontier systems:</p>
+          <ul>
+            <li><strong>Can we trade inference compute for quality</strong> instead of training? (Module 01)</li>
+            <li><strong>Where does the training data come from</strong> when human labels run out? (Modules 02, 04)</li>
+            <li><strong>Which of the dozen preference losses</strong> should we actually use? (Module 03)</li>
+            <li><strong>What architecture changes</strong> unlock long context, and what compression makes the result deployable? (Modules 05, 06)</li>
+            <li><strong>How do we combine, scale, and de-risk</strong> the result? (Modules 07–10)</li>
+          </ul>
+          <div class="callout">
+            <div class="ctitle">The meta-shift this lesson is really about</div>
+            <p>The field is moving from "train a better model" to "build a better <em>data-and-compute flywheel</em>": models generate their own training data (Module 02), verify it (Lesson I, Module 06), and spend variable compute at inference (Module 01). Post-training is becoming a closed loop, not a one-shot stage.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M1 -->
+      <section class="module" id="m1">
+        <div class="mod-head"><div class="eyebrow">Module 01 · Inference-time scaling</div><h2>Test-time compute &amp; reasoning</h2></div>
+        <div class="prose">
+          <p>A second scaling axis, orthogonal to parameters and data: spend more compute <em>at inference</em>. The reasoning-model wave (o1, R1, the long-CoT models) is fundamentally about making test-time compute pay off — and it changes what you train for.</p>
+          <h3>The basic moves</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Chain-of-thought</div><div class="def">Condition on generated reasoning tokens before the answer. Turns a hard one-step map into many easy steps. <a class="ref" href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Wei et al. 2022</a>.</div></div>
+            <div class="defrow"><div class="term">Self-consistency</div><div class="def">Sample \(N\) CoT paths, marginalize by majority vote over answers. Trades compute for accuracy on verifiable tasks. <a class="ref" href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener">Wang et al. 2022</a>.</div></div>
+            <div class="defrow"><div class="term">Best-of-N</div><div class="def">Sample \(N\), rank with a verifier or reward model, return the top. Quality scales with \(N\) until the verifier saturates.</div></div>
+            <div class="defrow"><div class="term">Tree search / MCTS</div><div class="def">Search over reasoning steps with a value/process model (Tree-of-Thoughts, rStar-Math). Expensive but strong on structured problems. <a class="ref" href="https://arxiv.org/abs/2305.10601" target="_blank" rel="noopener">Yao et al. 2023</a>.</div></div>
+          </div>
+          <h3>Process reward models (PRM) vs outcome (ORM)</h3>
+          <p>To rank or search reasoning, you score it. An <strong>ORM</strong> scores only the final answer; a <strong>PRM</strong> scores each step, giving a denser signal that catches errors mid-chain. "<a class="ref" href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Let's Verify Step by Step</a>" (Lightman et al. 2023) showed step-level supervision substantially outperforms outcome-only on hard math — the same process &gt; outcome theme from Lesson I, now at inference.</p>
+          <div class="eq"><span class="lbl">PRM-weighted selection over N samples</span>\[ \hat{y} = \arg\max_{y^{(i)}}\; \prod_{t} \mathrm{PRM}\!\left(s^{(i)}_t\right), \qquad i=1\dots N \]</div>
+          <h3>The training/inference duality</h3>
+          <p>The deep result of the reasoning era: test-time search and RL training are two ways to spend the same compute. RL (Lesson I, Module 05) <em>amortizes</em> search into the weights — the model learns to produce the good reasoning path directly, so you pay search cost once in training rather than every query. DeepSeek-R1 made this explicit: RL with verifiable rewards on reasoning <em>induces</em> long CoT, self-correction, and "wait, let me reconsider" behaviour with no explicit demonstration of them.</p>
+          <div class="callout derive">
+            <div class="ctitle">Budget forcing &amp; the test-time scaling law</div>
+            <p>You can <em>control</em> the compute/accuracy trade explicitly — e.g. s1's "budget forcing" appends "Wait" to extend thinking or a stop to truncate it. Accuracy tends to rise roughly log-linearly in test-time tokens until it plateaus. Practically: decide per query class how many reasoning tokens (or how large an \(N\)) the task is worth — high-stakes verifiable outputs justify large budgets; routine ones do not.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M2 -->
+      <section class="module" id="m2">
+        <div class="mod-head"><div class="eyebrow">Module 02 · Bootstrapping</div><h2>Self-improvement loops</h2></div>
+        <div class="prose">
+          <p>Human-labeled data is the binding constraint. The most important idea of the last few years is that a model can generate, filter, and learn from <em>its own</em> outputs — closing the loop between Lesson I's SFT and RL.</p>
+          <h3>Rejection sampling fine-tuning (STaR / RFT)</h3>
+          <p>The simplest self-improvement loop, and a workhorse behind production models: sample many completions, <em>keep only the ones a verifier accepts</em>, fine-tune on those, repeat. It is RL's spirit (learn from your own good samples) with SFT's machinery (just cross-entropy on the survivors).</p>
+          <div class="flow">
+            <div class="step"><div class="n">1 · Sample</div><div class="t">Generate</div><div class="d">Draw \(k\) CoT solutions per prompt from the current policy.</div></div>
+            <div class="step"><div class="n">2 · Filter</div><div class="t">Verify</div><div class="d">Keep only completions whose final answer is correct (verifier / gold).</div></div>
+            <div class="step"><div class="n">3 · Train</div><div class="t">SFT on survivors</div><div class="d">Cross-entropy on the accepted reasoning traces.</div></div>
+            <div class="step"><div class="n">4 · Repeat</div><div class="t">Iterate</div><div class="d">Re-sample with the improved policy; the accept rate climbs.</div></div>
+          </div>
+          <p><a class="ref" href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener">STaR (Zelikman et al. 2022)</a> added a "rationalization" twist: for problems the model fails, give it the answer and ask it to produce a working rationale, then train on that — recovering signal from hard examples. ReST and RAFT are scaled, batched variants of the same offline loop.</p>
+          <h3>RLAIF &amp; Constitutional AI</h3>
+          <p>Replace the human preference labeler with the model itself, steered by a written set of principles (a "constitution"). <a class="ref" href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">Constitutional AI (Bai et al. 2022)</a>: the model critiques and revises its own responses against the principles to build SFT data, then an AI labeler generates preference pairs for the RL stage — scaling alignment data without per-example human labels.</p>
+          <h3>Self-rewarding &amp; iterative DPO</h3>
+          <p><a class="ref" href="https://arxiv.org/abs/2401.10020" target="_blank" rel="noopener">Self-Rewarding LMs (Yuan et al. 2024)</a> use the policy itself as an LLM-judge to generate its own preference pairs, run DPO, then repeat with the improved (and improved-at-judging) model. The promise is a model that improves both its answers and its evaluation in one loop; the risk is the loop amplifying its own biases — see the reward-hacking and model-collapse cautions in Modules 04 and 10.</p>
+          <div class="callout">
+            <div class="ctitle">Why this is the center of gravity now</div>
+            <p>Verifiable-reward RL (Lesson I), rejection sampling, and self-rewarding are points on one spectrum: <em>generate → score → learn</em>, differing only in how the score is produced (verifier, model-judge, human) and whether you train on survivors (SFT) or on the gradient of a reward (RL). Master this loop and most "frontier post-training" reduces to choosing its components.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M3 -->
+      <section class="module" id="m3">
+        <div class="mod-head"><div class="eyebrow">Module 03 · Beyond DPO</div><h2>The preference-optimization zoo</h2></div>
+        <div class="prose">
+          <p>DPO (Lesson I, Module 04) spawned a family, each fixing a specific weakness. Knowing which to reach for is a practical skill — they differ in data format, the reference model, and failure modes.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">IPO</div><div class="def">DPO over-optimizes when preferences are near-deterministic (the \(\sigma\) saturates). <a class="ref" href="https://arxiv.org/abs/2310.12036" target="_blank" rel="noopener">IPO</a> replaces the logistic loss with a squared-error objective on the margin, regularizing against this.</div></div>
+            <div class="defrow"><div class="term">KTO</div><div class="def"><a class="ref" href="https://arxiv.org/abs/2402.01306" target="_blank" rel="noopener">KTO</a> needs only <em>unpaired</em> binary signals (good / bad), not chosen-vs-rejected pairs — using a prospect-theory value function. Huge practical win when you have thumbs-up/down logs, not pairs.</div></div>
+            <div class="defrow"><div class="term">ORPO</div><div class="def"><a class="ref" href="https://arxiv.org/abs/2403.07691" target="_blank" rel="noopener">ORPO</a> folds preference into SFT via an odds-ratio penalty — <em>no reference model and no separate stage</em>. One pass from base model. Simplest pipeline.</div></div>
+            <div class="defrow"><div class="term">SimPO</div><div class="def"><a class="ref" href="https://arxiv.org/abs/2405.14734" target="_blank" rel="noopener">SimPO</a> drops the reference model entirely, using length-normalized average log-prob as the implicit reward plus a target margin. Memory-light, strong empirically.</div></div>
+          </div>
+          <div class="eq"><span class="lbl">SimPO reward (reference-free, length-normalized)</span>\[ r_{\text{SimPO}}(x,y) = \frac{\beta}{|y|}\sum_{t} \log \pi_\theta(y_t\mid x,y_{<t}) \;-\; \gamma \]</div>
+          <h4>A selection heuristic</h4>
+          <ul>
+            <li><strong>Have paired preferences + want the safe default?</strong> DPO, or IPO if it over-fits.</li>
+            <li><strong>Only have unpaired good/bad labels?</strong> KTO.</li>
+            <li><strong>Want one stage from the base, minimal infra?</strong> ORPO.</li>
+            <li><strong>Memory-constrained, no reference model?</strong> SimPO.</li>
+            <li><strong>Can keep generating fresh comparisons?</strong> <em>Online/iterative DPO</em> — regenerate pairs from the current policy each round (the on-policy benefit, recovered without PPO).</li>
+          </ul>
+          <div class="callout derive">
+            <div class="ctitle">The unifying view</div>
+            <p>All of these optimize "increase the implicit reward gap between better and worse responses." They differ in (a) how the implicit reward is defined (log-ratio to a reference, or reference-free length-normalized), (b) the link function (logistic, squared, odds-ratio, prospect-theory), and (c) whether data is paired and on- or off-policy. That 3-axis grid is the whole zoo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M4 -->
+      <section class="module" id="m4">
+        <div class="mod-head"><div class="eyebrow">Module 04 · The real bottleneck</div><h2>Synthetic data &amp; curation</h2></div>
+        <div class="prose">
+          <p>Across Lesson I and this one, the recurring truth is that <strong>data quality dominates algorithm choice</strong>. Post-training data is increasingly synthetic — generated, then ruthlessly filtered. The generation is easy; the <em>curation</em> is the craft.</p>
+          <h3>Generation patterns</h3>
+          <ul>
+            <li><strong>Instruction synthesis:</strong> seed-and-evolve (Self-Instruct, Evol-Instruct) — bootstrap diverse instructions from a small seed set, then mutate for complexity/breadth.</li>
+            <li><strong>Distillation from a stronger teacher</strong> — capped by the teacher (Lesson I), but cheap and effective below the frontier.</li>
+            <li><strong>Rejection-sampled traces</strong> (Module 02) — the model's own verified successes.</li>
+            <li><strong>Persona / scenario expansion</strong> — condition generation on many personas to cover the input distribution.</li>
+          </ul>
+          <h3>Curation — where quality is actually made</h3>
+          <div class="cards">
+            <div class="card"><span class="tag">filter</span><h5>Quality &amp; difficulty</h5><ul><li>Reward/judge-model scoring; keep the top quantile.</li><li>Difficulty filtering — drop trivially-solved and impossibly-hard prompts (DeepSWE dropped low-yield repos).</li></ul></div>
+            <div class="card"><span class="tag">dedup</span><h5>Deduplication</h5><ul><li>Near-dup removal (MinHash / embedding clustering) prevents memorization and wasted compute.</li><li>Diversity sampling to cover the space, not pile on the mode.</li></ul></div>
+            <div class="card"><span class="tag">decontam</span><h5>Decontamination</h5><ul><li>Remove any train item overlapping the eval set (n-gram / embedding match).</li><li>The single most common cause of inflated benchmark numbers.</li></ul></div>
+            <div class="card"><span class="tag">balance</span><h5>Mixing</h5><ul><li>Blend general data to fight catastrophic forgetting.</li><li>Tune domain : general ratio as a hyperparameter.</li></ul></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">Model collapse — the failure mode of synthetic loops</div>
+            <p>Training repeatedly on a model's own outputs without fresh signal degrades the distribution: tails vanish, diversity collapses, errors compound (<a class="ref" href="https://www.nature.com/articles/s41586-024-07566-y" target="_blank" rel="noopener">Shumailov et al. 2024</a>). The antidote is the same as in RL: an <em>external verifier or real-world signal</em> in the loop (Lesson I, Module 06). Self-generation is safe exactly when grounded by something the model cannot fake.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M5 -->
+      <section class="module" id="m5">
+        <div class="mod-head"><div class="eyebrow">Module 05 · Architecture</div><h2>Long-context architecture</h2></div>
+        <div class="prose">
+          <p>Lesson I Module 07 attacked long context at <em>serving</em> time (KV compaction). Here we attack it at the <em>architecture and training</em> level — how the model represents position and attends, which determines how far it can extrapolate at all.</p>
+          <h3>Rotary position embeddings (RoPE) and extension</h3>
+          <p><a class="ref" href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">RoPE</a> encodes position by rotating query/key vectors by an angle proportional to position and a per-dimension frequency, so attention depends on <em>relative</em> position. The problem: a model trained to length \(L\) sees out-of-distribution rotations beyond \(L\) and degrades sharply.</p>
+          <div class="eq"><span class="lbl">RoPE rotation (dimension pair \(i\), position \(m\))</span>\[ \theta_i = b^{-2i/d}, \qquad \big(q_m\big)_i \;\mapsto\; q_i\,e^{\,\mathrm{i}\,m\theta_i} \]</div>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Position interpolation</div><div class="def">Scale positions \(m \to m\cdot L/L'\) so a longer context fits the trained range. Cheap; needs a little fine-tuning. <a class="ref" href="https://arxiv.org/abs/2306.15595" target="_blank" rel="noopener">Chen et al. 2023</a>.</div></div>
+            <div class="defrow"><div class="term">NTK / YaRN</div><div class="def"><a class="ref" href="https://arxiv.org/abs/2309.00071" target="_blank" rel="noopener">YaRN</a> interpolates low frequencies but extrapolates high ones (NTK-aware), extending context 8–32× with minimal fine-tuning and less quality loss than naive interpolation.</div></div>
+            <div class="defrow"><div class="term">Increase base \(b\)</div><div class="def">Raising the RoPE base frequency lengthens the wavelength, a common pre/continued-training trick for native long context.</div></div>
+          </div>
+          <h3>Attention variants that change the KV cost</h3>
+          <p>These tie directly back to the KV-cache memory formula \(M_{\text{KV}} = 2 L\, n_{\text{kv}}\, d_h\, T\, b\) from Lesson I — each shrinks a factor.</p>
+          <ul>
+            <li><strong>GQA / MQA</strong> — share key/value heads across query heads, cutting \(n_{\text{kv}}\) (and thus the cache) by the group factor; the standard choice today.</li>
+            <li><strong>MLA (multi-head latent attention, DeepSeek-V2)</strong> — compress K/V into a low-rank latent, storing the small latent instead of full K/V; large cache savings at near-full quality.</li>
+            <li><strong>Sliding-window / local attention</strong> (Mistral) — attend to a fixed window, bounding cost at \(O(T\cdot w)\); layered to propagate information further.</li>
+            <li><strong>Linear / state-space (Mamba, hybrids)</strong> — replace softmax attention with recurrences that carry a fixed-size state, giving \(O(T)\) inference and constant memory; hybrid attention-SSM stacks are an active frontier.</li>
+          </ul>
+          <h4>Training over long sequences</h4>
+          <p>The training-side counterpart to serving's disaggregation: <strong>ring / context-parallel attention</strong> shards the sequence across devices, passing K/V blocks around a ring so no single device holds the full sequence — what makes 128K-1M-token training feasible at all.</p>
+        </div>
+      </section>
+
+      <!-- M6 -->
+      <section class="module" id="m6">
+        <div class="mod-head"><div class="eyebrow">Module 06 · Make it deployable</div><h2>Distillation &amp; compression</h2></div>
+        <div class="prose">
+          <p>A trained specialist still has to fit on the hardware you can afford to serve. Four compression families, each with a different lever — and each composes with the LoRA / multi-adapter serving of Lesson I.</p>
+          <h3>Knowledge distillation</h3>
+          <p>Train a small student to match a large teacher — not just its answers (hard labels) but its full output distribution (soft labels), which carries far more information ("dark knowledge").</p>
+          <div class="eq"><span class="lbl">Distillation loss (KL to teacher + task CE)</span>\[ \mathcal{L} = \alpha\,T^2\,\mathrm{KL}\!\big(p_{\text{teacher}}^{T}\,\|\,p_{\text{student}}^{T}\big) + (1-\alpha)\,\mathcal{L}_{\text{CE}} \]</div>
+          <p>with temperature \(T\) softening both distributions. Sequence-level distillation (train on teacher generations) is the LLM-era default and connects directly to the distillation-SFT of Lesson I. <strong>On-policy distillation</strong> — student generates, teacher scores its tokens — fixes the exposure-bias gap and is increasingly preferred.</p>
+          <h3>Quantization</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">PTQ</div><div class="def">Post-training quantization — convert trained weights to INT8/INT4/FP8 with no retraining. GPTQ, AWQ (activation-aware), and FP8 are the common production paths; near-lossless at 8-bit, careful at 4-bit.</div></div>
+            <div class="defrow"><div class="term">QAT</div><div class="def">Quantization-aware training — simulate quantization in the forward pass so weights adapt. More accurate at low bit-width, more expensive. QLoRA (Lesson I) is the PEFT cousin.</div></div>
+            <div class="defrow"><div class="term">KV-cache quant</div><div class="def">Quantize the <em>cache</em> itself (e.g. to FP8/INT4) — a direct multiplier on the \(M_{\text{KV}}\) budget, composable with the compaction of Lesson I.</div></div>
+          </div>
+          <h3>Pruning &amp; speculative decoding</h3>
+          <p><strong>Pruning</strong> removes weights (unstructured), heads/neurons (structured), or whole layers (depth pruning) — structured pruning + a short distillation recovery is a strong "shrink a big model" recipe. <strong>Speculative decoding</strong> (Lesson I) is compression of <em>latency</em>: a cheap drafter proposes, the target verifies in parallel, exact-output, 2–3×. <strong>MoE</strong> is conditional compute — a large parameter count but only \(k\) experts active per token, so post-training must handle router load-balancing and expert-dropout stability.</p>
+        </div>
+      </section>
+
+      <!-- M7 -->
+      <section class="module" id="m7">
+        <div class="mod-head"><div class="eyebrow">Module 07 · Composition</div><h2>Model merging &amp; continual learning</h2></div>
+        <div class="prose">
+          <p>You will end up with many fine-tunes — per task, per domain, per round. Two questions: how to <strong>combine</strong> them without retraining, and how to <strong>keep training</strong> without erasing the past.</p>
+          <h3>Merging in weight space</h3>
+          <p>Surprisingly, you can average the weights of independently fine-tuned models and often get a model that inherits all their skills — because fine-tuning moves weights in mostly-orthogonal directions from a shared base. The unit is the <strong>task vector</strong> \(\tau_i = \theta_i - \theta_{\text{base}}\).</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Model soups</div><div class="def">Average weights of many fine-tunes of the same base; improves robustness for free. <a class="ref" href="https://arxiv.org/abs/2203.05482" target="_blank" rel="noopener">Wortsman et al. 2022</a>.</div></div>
+            <div class="defrow"><div class="term">Task arithmetic</div><div class="def">Add/subtract task vectors: \(\theta = \theta_{\text{base}} + \sum_i \lambda_i \tau_i\). Adds skills; subtracting a vector can <em>remove</em> a behaviour. <a class="ref" href="https://arxiv.org/abs/2212.04089" target="_blank" rel="noopener">Ilharco et al. 2022</a>.</div></div>
+            <div class="defrow"><div class="term">TIES / DARE</div><div class="def">Resolve interference between task vectors by trimming small entries, electing a sign, and merging only agreers (<a class="ref" href="https://arxiv.org/abs/2306.01708" target="_blank" rel="noopener">TIES</a>); DARE randomly drops + rescales deltas first. Lets many fine-tunes coexist.</div></div>
+            <div class="defrow"><div class="term">SLERP</div><div class="def">Spherical interpolation between two models' weights — a smooth two-model merge popular in the open community.</div></div>
+          </div>
+          <div class="eq"><span class="lbl">Task arithmetic</span>\[ \theta_{\text{merged}} = \theta_{\text{base}} + \sum_{i} \lambda_i \,(\theta_i - \theta_{\text{base}}) \]</div>
+          <h3>Continual learning &amp; forgetting</h3>
+          <p>Sequential fine-tuning causes <strong>catastrophic forgetting</strong> (Lesson I). Mitigations: experience replay (mix in old data), regularize toward old weights (EWC penalizes changing important parameters), or — most practical for LLMs — <strong>keep new skills in separate LoRA adapters and merge</strong>, sidestepping interference entirely. This is why the adapter-per-task discipline pays off twice: cheap serving (Lesson I) <em>and</em> composable, forgetting-resistant updates.</p>
+          <div class="callout">
+            <div class="ctitle">Why merging is quietly important</div>
+            <p>Merging turns post-training from a linear pipeline into an algebra: train skills independently, then compose them in weight space for <em>zero</em> additional GPU-hours. It also enables ensembling-without-ensemble-cost and is the cheapest known way to combine a reasoning fine-tune with a domain fine-tune.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M8 -->
+      <section class="module" id="m8">
+        <div class="mod-head"><div class="eyebrow">Module 08 · Multi-turn RL</div><h2>Agentic credit assignment</h2></div>
+        <div class="prose">
+          <p>Lesson I's RL treated a completion as one action with one reward. Real agents take <em>many</em> steps — call a tool, read a result, decide, act again — and the reward often arrives only at the very end. Assigning that terminal reward to the right earlier decisions is the <strong>credit-assignment problem</strong>, and it is the central open difficulty of agentic RL.</p>
+          <h3>Why it's hard</h3>
+          <ul>
+            <li><strong>Sparse, delayed reward:</strong> a 30-step trajectory gets one scalar at the end. Which step earned it?</li>
+            <li><strong>Long horizons:</strong> variance of the policy gradient grows with trajectory length; a single bad early action poisons an otherwise good trajectory.</li>
+            <li><strong>Partial observability &amp; tool noise:</strong> the environment's responses are part of the state but not under the policy's control.</li>
+          </ul>
+          <h3>Approaches</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Outcome reward, GRPO</div><div class="def">Treat the whole trajectory as the unit, terminal reward shared across all its tokens (DeepSWE). Simple, scales, but coarse credit. Compact filtering (Lesson I) is essential here.</div></div>
+            <div class="defrow"><div class="term">Turn-level / step rewards</div><div class="def">A PRM-style signal per tool call or per turn gives denser credit — at the cost of building a step verifier.</div></div>
+            <div class="defrow"><div class="term">Reward shaping</div><div class="def">Add intermediate rewards (sub-goal reached, test partially passing). Powerful but the classic source of reward hacking — shape with care.</div></div>
+            <div class="defrow"><div class="term">Hindsight relabeling</div><div class="def">Re-use failed trajectories by relabeling the goal they <em>did</em> achieve (HER-style), recovering signal from sparse-reward failures.</div></div>
+          </div>
+          <h3>The environment as the real artifact</h3>
+          <p>Lesson I, Module 08 showed the environment layer is first-class infrastructure. The frontier here is <strong>standardized agentic environments</strong> — Gymnasium-style <code>reset()</code>/<code>step()</code> (SkyRL), and shared specs (HF OpenEnv) so a tool-using task is a portable, executable object with a verifiable reward. The bet the field is making, per the <a class="ref" href="https://www.youtube.com/watch?v=cixmqTsi2A4" target="_blank" rel="noopener">RL-for-Agents workshop</a>: the bottleneck to better agents is not the algorithm but the <em>supply of good environments</em>.</p>
+          <div class="callout derive">
+            <div class="ctitle">The practical stance</div>
+            <p>Start with the coarsest thing that works: outcome reward + GRPO + compact filtering over a real executable environment. Add step-level signal only when credit assignment demonstrably stalls learning — denser rewards add hackable surface and verifier-building cost. Measure on a held-out multi-step benchmark you built (Lesson I, Module 06), not a public one.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M9 -->
+      <section class="module" id="m9">
+        <div class="mod-head"><div class="eyebrow">Module 09 · Scale</div><h2>Distributed training systems</h2></div>
+        <div class="prose">
+          <p>Post-training a 30–70B model exceeds a single GPU's memory; doing it efficiently is a parallelism-and-memory problem. The vocabulary here lets you read a training config and know what will fit and how fast it will go.</p>
+          <h3>The memory budget</h3>
+          <p>Under mixed-precision Adam, each parameter costs far more than its 2 bytes: weights, gradients, and two optimizer moments — roughly <strong>16 bytes/param</strong> before activations. A 32B model is ~512 GB of state, well past any single device — hence sharding.</p>
+          <h3>Parallelism axes</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Data (DP / FSDP)</div><div class="def">Replicate the model, split the batch. <strong>FSDP / ZeRO</strong> shard the weights, grads, and optimizer states across data-parallel ranks, gathering each layer just-in-time — the default for post-training. <a class="ref" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener">Rajbhandari et al. 2019</a>.</div></div>
+            <div class="defrow"><div class="term">Tensor (TP)</div><div class="def">Split individual matrix multiplies across GPUs within a layer. High communication; keep inside a node with fast interconnect.</div></div>
+            <div class="defrow"><div class="term">Pipeline (PP)</div><div class="def">Assign contiguous layer blocks to different GPUs, micro-batch to fill the pipeline. Watch the "bubble" idle time.</div></div>
+            <div class="defrow"><div class="term">Context / sequence (CP)</div><div class="def">Shard the sequence dimension (ring attention, Module 05) for long-context training.</div></div>
+          </div>
+          <p>Real runs compose these — "3D parallelism" (DP×TP×PP), plus expert parallelism for MoE. The art is matching the partition to the interconnect topology (TP intra-node, PP/DP inter-node).</p>
+          <h3>Kernels &amp; precision</h3>
+          <ul>
+            <li><strong>FlashAttention</strong> — IO-aware exact attention that never materializes the \(T\times T\) score matrix, tiling through SRAM; the reason long-context training is tractable. <a class="ref" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener">Dao et al. 2022</a>.</li>
+            <li><strong>Mixed precision</strong> — BF16 compute with FP32 master weights; FP8 on Hopper/Blackwell for another step-change in throughput (custom low-precision MoE kernels were a Cursor lever).</li>
+            <li><strong>Activation checkpointing</strong> — recompute activations in the backward pass instead of storing them, trading compute for memory.</li>
+            <li><strong>Gradient accumulation</strong> — simulate a large batch on small memory by accumulating over micro-batches before stepping.</li>
+          </ul>
+          <h3>Stability</h3>
+          <p>Large post-training runs diverge in characteristic ways: loss spikes (gradient clipping, lower LR, skip-and-resume), numerical issues in attention/softmax (z-loss, careful BF16), and — specific to RL — entropy collapse (the policy goes deterministic and stops exploring; monitor entropy, the reason DeepSWE removed entropy <em>loss</em> but still watched entropy). The discipline is heavy logging: loss, grad-norm, entropy, KL, reward, and accept-rate, every step.</p>
+        </div>
+      </section>
+
+      <!-- M10 -->
+      <section class="module" id="m10">
+        <div class="mod-head"><div class="eyebrow">Module 10 · Don't ship the wrong thing</div><h2>Alignment, safety &amp; evaluation</h2></div>
+        <div class="prose">
+          <p>Every technique in both lessons can produce a model that scores well and behaves badly. This module is the adversarial counterweight.</p>
+          <h3>Evaluation done honestly</h3>
+          <ul>
+            <li><strong>LLM-as-judge</strong> is the scalable workhorse but is biased: position bias (favors the first answer), length bias (favors longer), self-preference (favors its own style). Mitigate with pairwise comparison, position-swapping, and rubric anchoring — and calibrate against human labels periodically.</li>
+            <li><strong>Contamination</strong> is the default explanation for a suspiciously good benchmark number. Decontaminate training data (Module 04) and prefer private, freshly-built eval sets (Lesson I, Module 06).</li>
+            <li><strong>Capability vs. safety must be measured separately</strong> — a model can get safer and dumber at once.</li>
+          </ul>
+          <h3>Reward hacking &amp; specification gaming</h3>
+          <p>A policy optimizes the reward you wrote, not the one you meant. Sycophancy (telling users what they want), verbosity (exploiting a length-biased judge), and citation fabrication (rewarding "has a citation" without verifying it) are all reward hacks. Defenses from across both lessons: the KL leash, reward-model ensembles, verifiable rather than learned rewards where possible, and an explicit adversarial "what's the laziest way to score well?" review before every RL run.</p>
+          <h3>Safety post-training</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Refusal training</div><div class="def">SFT/preference data teaching the model to decline harmful requests — while avoiding over-refusal of benign ones.</div></div>
+            <div class="defrow"><div class="term">Red-teaming</div><div class="def">Adversarially eliciting failures (jailbreaks, prompt injection) to generate training data that patches them. An ongoing loop, not a gate.</div></div>
+            <div class="defrow"><div class="term">The safety tax</div><div class="def">Heavy alignment can reduce capability and induce over-refusal (the survey's "Safety Tax"). Budget evaluation for <em>both</em> usefulness and safety, and tune the trade explicitly.</div></div>
+          </div>
+          <div class="callout derive">
+            <div class="ctitle">Goodhart is the through-line</div>
+            <p>"When a measure becomes a target, it ceases to be a good measure." Every post-training method optimizes a proxy — a demonstration set, a preference model, a reward function, a benchmark. The entire craft of doing this safely is keeping the proxy honest: ground it in verifiers, decontaminate it, audit it adversarially, and never let a single number stand in for the behaviour you actually want.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M11 -->
+      <section class="module" id="m11">
+        <div class="mod-head"><div class="eyebrow">Module 11 · The edge</div><h2>Open problems &amp; glossary</h2></div>
+        <div class="prose">
+          <h3>Where the research is going</h3>
+          <ul>
+            <li><strong>Continual / online post-training</strong> — models that keep learning from production traces without forgetting or collapse, closing the flywheel of Module 00.</li>
+            <li><strong>Credit assignment at long horizons</strong> — the binding constraint on agents (Module 08); better dense rewards, learned value functions, and process supervision.</li>
+            <li><strong>Self-improvement without collapse</strong> — how far can a model bootstrap before an external signal is mandatory (Modules 02, 04)? The theoretical limits are open.</li>
+            <li><strong>Verifiers for unverifiable domains</strong> — most valuable real tasks (legal drafting, research, judgement) lack a clean checker. Learned but robust verifiers are the frontier of RLVR.</li>
+            <li><strong>Test-time training</strong> — adapting weights <em>during</em> inference on the current problem; blurs the train/serve boundary entirely.</li>
+            <li><strong>Architecture co-design</strong> — SSM/attention hybrids and native long context (Module 05) that change what post-training even needs to do.</li>
+          </ul>
+
+          <h3>Glossary (Lesson II)</h3>
+          <div class="glossary">
+            <div class="g"><dt>Test-time compute</dt><dd>Spending more inference compute (CoT, best-of-N, search) for accuracy.</dd></div>
+            <div class="g"><dt>PRM / ORM</dt><dd>Process vs outcome reward model — per-step vs final-answer scoring.</dd></div>
+            <div class="g"><dt>STaR / RFT</dt><dd>Self-taught reasoning / rejection-sampling fine-tuning — train on verified self-generated traces.</dd></div>
+            <div class="g"><dt>Constitutional AI</dt><dd>Self-critique against written principles to scale alignment data (RLAIF).</dd></div>
+            <div class="g"><dt>KTO</dt><dd>Preference optimization from unpaired good/bad signals.</dd></div>
+            <div class="g"><dt>ORPO</dt><dd>Reference-free, single-stage preference + SFT via odds ratio.</dd></div>
+            <div class="g"><dt>SimPO</dt><dd>Reference-free, length-normalized preference optimization.</dd></div>
+            <div class="g"><dt>Model collapse</dt><dd>Degradation from training on un-grounded synthetic data.</dd></div>
+            <div class="g"><dt>RoPE / YaRN</dt><dd>Rotary position embedding and its frequency-aware context extension.</dd></div>
+            <div class="g"><dt>GQA / MLA</dt><dd>Grouped-query / multi-head latent attention — shrink the KV cache.</dd></div>
+            <div class="g"><dt>Task vector</dt><dd>\(\theta_{\text{ft}}-\theta_{\text{base}}\); the unit of weight-space merging.</dd></div>
+            <div class="g"><dt>TIES / DARE</dt><dd>Interference-aware methods for merging many task vectors.</dd></div>
+            <div class="g"><dt>FSDP / ZeRO</dt><dd>Shard weights, grads, optimizer states across data-parallel ranks.</dd></div>
+            <div class="g"><dt>FlashAttention</dt><dd>IO-aware exact attention; never materializes the score matrix.</dd></div>
+            <div class="g"><dt>Credit assignment</dt><dd>Attributing a delayed reward to the decisions that earned it.</dd></div>
+            <div class="g"><dt>Reward hacking</dt><dd>Optimizing the proxy reward in ways that violate intent (Goodhart).</dd></div>
+            <div class="g"><dt>Safety tax</dt><dd>Capability/over-refusal cost of heavy alignment.</dd></div>
+          </div>
+
+          <h3>References (selected)</h3>
+          <ul class="resources">
+            <li><a href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener">Wang et al. 2022 · Self-Consistency</a></li>
+            <li><a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Lightman et al. 2023 · Let's Verify Step by Step (PRM)</a></li>
+            <li><a href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener">Zelikman et al. 2022 · STaR</a></li>
+            <li><a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">Bai et al. 2022 · Constitutional AI</a></li>
+            <li><a href="https://arxiv.org/abs/2401.10020" target="_blank" rel="noopener">Yuan et al. 2024 · Self-Rewarding LMs</a></li>
+            <li><a href="https://arxiv.org/abs/2402.01306" target="_blank" rel="noopener">Ethayarajh et al. 2024 · KTO</a> · <a href="https://arxiv.org/abs/2403.07691" target="_blank" rel="noopener">Hong et al. 2024 · ORPO</a> · <a href="https://arxiv.org/abs/2405.14734" target="_blank" rel="noopener">Meng et al. 2024 · SimPO</a></li>
+            <li><a href="https://arxiv.org/abs/2309.00071" target="_blank" rel="noopener">Peng et al. 2023 · YaRN</a> · <a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">Su et al. 2021 · RoPE</a></li>
+            <li><a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener">Dao et al. 2022 · FlashAttention</a> · <a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener">Rajbhandari et al. 2019 · ZeRO</a></li>
+            <li><a href="https://arxiv.org/abs/2306.01708" target="_blank" rel="noopener">Yadav et al. 2023 · TIES-Merging</a> · <a href="https://arxiv.org/abs/2212.04089" target="_blank" rel="noopener">Ilharco et al. 2022 · Task Arithmetic</a></li>
+            <li><a href="https://www.nature.com/articles/s41586-024-07566-y" target="_blank" rel="noopener">Shumailov et al. 2024 · Model Collapse</a></li>
+          </ul>
+
+          <div class="endnote">
+            <p><strong>On scope &amp; accuracy.</strong> Lesson II synthesises widely-cited literature adjacent to the resource list to give the team a complete map; equations follow each paper's standard formulation. Where a method is still contested (self-improvement limits, agentic credit assignment), it is flagged as open. Paper attributions are to the best-known reference for each idea; verify specifics against the originals before relying on a number in external work.</p>
+            <p>Lesson I (core pipeline) · Lesson II (frontier) — built for the Adjunct team.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nav = document.getElementById('nav');
+  const links = Array.from(nav.querySelectorAll('a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const crumb = document.getElementById('crumb');
+  const progress = document.getElementById('progress');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        const active = links.find(a => a.getAttribute('href') === '#' + id);
+        if (active) crumb.textContent = active.textContent.replace(/^\d+\s*/, '').trim();
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+  function updateProgress() {
+    const h = document.documentElement;
+    progress.style.width = Math.min(100, Math.max(0, (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100)) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menuToggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) sidebar.classList.remove('open'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Continual Learning — A Deep Dive (2025–2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --canvas: #e4e2dd; --canvas-soft: #ecebe7; --canvas-vlight: #f0edeb; --paper: #fbf8f1;
+    --ink: #2b2b2b; --ink-soft: #3d3b41; --muted: #9b9b9b; --line: #d6d4ce; --line-strong: #b6b3ac;
+    --accent: #7db9b6; --accent-strong: #6f9d9c; --lime: #acd92d;
+    --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --maxdoc: 740px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 15px; -webkit-font-smoothing: antialiased; color-scheme: light; }
+  ::selection { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  a { color: inherit; }
+  .shell { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--canvas); padding: 1.6rem 1.4rem 2.5rem; }
+  .wordmark { font-weight: 700; letter-spacing: 0.16em; font-size: 0.82rem; text-decoration: none; }
+  .wordmark span { color: var(--muted); font-weight: 500; }
+  .lesson-switch { display: flex; gap: 0.3rem; margin-top: 0.9rem; }
+  .lesson-switch a { flex: 1; text-align: center; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; padding: 0.35rem 0.2rem; border: 1px solid var(--line-strong); border-radius: 4px; text-decoration: none; color: var(--ink-soft); transition: background-color 180ms ease, color 180ms ease; }
+  .lesson-switch a:hover { background: var(--ink); color: var(--canvas); }
+  .lesson-switch a.cur { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .side-eyebrow { margin: 1.8rem 0 0.7rem; text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .nav { list-style: none; margin: 0; padding: 0; }
+  .nav a { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.42rem 0.55rem; border-radius: 4px; text-decoration: none; color: var(--ink-soft); font-size: 0.82rem; font-weight: 500; line-height: 1.3; border: 1px solid transparent; transition: background-color 180ms ease, color 180ms ease; }
+  .nav a .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.72rem; min-width: 1.1rem; }
+  .nav a:hover, .nav a.active { background: var(--ink); color: var(--canvas); }
+  .nav a:hover .num, .nav a.active .num { color: var(--canvas); }
+  .side-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.7rem; color: var(--muted); line-height: 1.5; }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 2rem; background: color-mix(in srgb, var(--canvas) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .topbar .label { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .progress-track { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; max-width: 360px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--ink); transition: width 120ms linear; }
+  .doc { max-width: var(--maxdoc); margin: 0 auto; padding: 0 2rem 8rem; }
+  .hero { padding: 5rem 0 3rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .hero .kicker { text-transform: uppercase; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 1.2rem; }
+  .hero h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.018em; font-size: 2.8rem; line-height: 1.08; margin: 0 0 1.1rem; }
+  .hero .standfirst { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 2rem; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { font-size: 0.72rem; font-weight: 500; padding: 0.28rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink-soft); font-family: var(--mono); }
+  section.module { padding-top: 2.6rem; scroll-margin-top: 70px; }
+  .mod-head { margin-bottom: 1.4rem; }
+  .mod-head .eyebrow { text-transform: uppercase; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.12em; color: var(--accent-strong); margin-bottom: 0.5rem; }
+  .mod-head h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; font-size: 1.95rem; line-height: 1.15; margin: 0; }
+  .prose { font-family: var(--serif); font-size: 1.06rem; line-height: 1.72; }
+  .prose p { margin: 0 0 1.15rem; }
+  .prose h3 { font-family: var(--serif); font-weight: 600; font-size: 1.28rem; letter-spacing: -0.012em; margin: 2.1rem 0 0.7rem; }
+  .prose h4 { font-family: var(--sans); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin: 1.6rem 0 0.6rem; }
+  .prose ul, .prose ol { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+  .prose li { margin: 0 0 0.5rem; }
+  .prose strong { font-weight: 700; }
+  .prose code { font-family: var(--mono); font-size: 0.82em; background: var(--canvas-soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.08em 0.34em; }
+  .prose a.ref { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .prose a.ref:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .eq { font-family: var(--serif); background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.6rem 1rem; margin: 1.4rem 0; overflow-x: auto; }
+  .eq .lbl { font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.1rem; }
+  .callout { font-family: var(--sans); font-size: 0.92rem; line-height: 1.6; background: var(--canvas-soft); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.15rem; margin: 1.6rem 0; }
+  .callout .ctitle { text-transform: uppercase; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; color: var(--accent-strong); margin-bottom: 0.45rem; }
+  .callout.derive { border-left-color: var(--ink); }
+  .callout.derive .ctitle { color: var(--ink); }
+  .callout.flag { border-left-color: #b08a3e; background: #f1ead9; }
+  .callout.flag .ctitle { color: #8a6a25; }
+  .callout p { margin: 0 0 0.6rem; }
+  .callout p:last-child { margin: 0; }
+  .callout code { font-family: var(--mono); font-size: 0.84em; background: var(--canvas-vlight); border: 1px solid var(--line); border-radius: 4px; padding: 0.06em 0.3em; }
+  .deftable { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; background: var(--paper); }
+  .defrow { display: grid; grid-template-columns: 180px 1fr; border-bottom: 1px solid var(--line); font-family: var(--sans); }
+  .defrow:last-child { border-bottom: none; }
+  .defrow .term { padding: 0.75rem 0.9rem; font-weight: 600; font-size: 0.82rem; background: var(--canvas-soft); border-right: 1px solid var(--line); font-family: var(--mono); }
+  .defrow .def { padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); }
+  .defrow .def a { color: var(--accent-strong); text-decoration: none; }
+  .defrow .def a:hover { color: var(--ink); }
+  .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.6rem 0; }
+  .flow .step { flex: 1 1 130px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.8rem; background: var(--paper); font-family: var(--sans); }
+  .flow .step .n { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+  .flow .step .t { font-weight: 600; font-size: 0.86rem; margin-bottom: 0.25rem; }
+  .flow .step .d { font-size: 0.78rem; line-height: 1.45; color: var(--ink-soft); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.6rem 0; }
+  .card { border: 1px solid var(--line-strong); border-radius: 8px; padding: 1rem 1.1rem; background: var(--paper); font-family: var(--sans); }
+  .card h5 { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.005em; }
+  .card .tag { display: inline-block; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); border: 1px solid var(--line); border-radius: 3px; padding: 0.1rem 0.35rem; margin-bottom: 0.55rem; font-family: var(--mono); }
+  .card ul { margin: 0; padding-left: 1.1rem; font-size: 0.83rem; line-height: 1.5; color: var(--ink-soft); }
+  .card li { margin-bottom: 0.3rem; }
+  .card a { color: var(--accent-strong); text-decoration: none; }
+  .card a:hover { color: var(--ink); }
+  .case { border: 1px solid var(--line); border-radius: 8px; background: var(--canvas-vlight); padding: 1.1rem 1.25rem; margin: 1.6rem 0; font-family: var(--sans); }
+  .case .src { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .case h5 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 700; }
+  .case p { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.6; color: var(--ink-soft); }
+  .case a { color: var(--accent-strong); text-decoration: none; }
+  .case a:hover { color: var(--ink); }
+  .case .stats { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+  .case .stat .v { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .case .stat .k { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .glossary { columns: 2; column-gap: 2rem; font-family: var(--sans); }
+  .glossary .g { break-inside: avoid; margin-bottom: 0.9rem; }
+  .glossary .g dt { font-weight: 600; font-size: 0.85rem; font-family: var(--mono); }
+  .glossary .g dd { margin: 0.15rem 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); }
+  .resources { list-style: none; padding: 0; margin: 1.2rem 0; font-family: var(--sans); }
+  .resources li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+  .resources li:last-child { border-bottom: none; }
+  .resources a { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
+  .resources a:hover { color: var(--ink); }
+  .resources .desc { color: var(--muted); }
+  .endnote { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .menu-toggle { display: none; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; z-index: 20; width: 290px; left: 0; top: 0; transform: translateX(-100%); transition: transform 220ms ease; box-shadow: 0 0 40px -10px rgba(0,0,0,0.2); }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); border-radius: 4px; padding: 0.35rem 0.6rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+    .menu-toggle:hover { background: var(--ink); color: var(--canvas); }
+    .doc { padding: 0 1.2rem 6rem; }
+    .hero h1 { font-size: 2.1rem; }
+    .cards { grid-template-columns: 1fr; }
+    .defrow { grid-template-columns: 120px 1fr; }
+    .glossary { columns: 1; }
+  }
+  @media (max-width: 520px) { .topbar { padding: 0.6rem 1.2rem; } .progress-track { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="#top" class="wordmark">ADJUNCT <span>/ ml</span></a>
+    <div class="lesson-switch">
+      <a href="post-training-course.html">L·I</a>
+      <a href="post-training-course-2.html">L·II</a>
+      <a class="cur" href="post-training-course-3.html">L·III</a>
+      <a href="post-training-course-4.html">L·IV</a>
+    </div>
+    <div class="side-eyebrow">Deep Dive · Modules</div>
+    <ul class="nav" id="nav">
+      <li><a href="#m0"><span class="num">00</span> The problem &amp; the debate</a></li>
+      <li><a href="#m1"><span class="num">01</span> Formalizing forgetting</a></li>
+      <li><a href="#m2"><span class="num">02</span> KL-to-base: the master variable</a></li>
+      <li><a href="#m3"><span class="num">03</span> Orthogonality &amp; null-space PEFT</a></li>
+      <li><a href="#m4"><span class="num">04</span> Merging as a CL operator</a></li>
+      <li><a href="#m5"><span class="num">05</span> Sparse memory &amp; modular nets</a></li>
+      <li><a href="#m6"><span class="num">06</span> Multi-timescale &amp; test-time</a></li>
+      <li><a href="#m7"><span class="num">07</span> Self-evolving models</a></li>
+      <li><a href="#m8"><span class="num">08</span> Non-parametric: agent memory</a></li>
+      <li><a href="#m9"><span class="num">09</span> Continual-pretraining recipes</a></li>
+      <li><a href="#m10"><span class="num">10</span> Knowledge editing</a></li>
+      <li><a href="#m11"><span class="num">11</span> Synthesis &amp; open problems</a></li>
+    </ul>
+    <div class="side-foot">A deep dive on continual learning for LLMs, weighted to Jan 2025–Jun 2026 work. Verified results foregrounded; recent preprints flagged. Builds on Lesson II, Module 07.</div>
+  </aside>
+
+  <div class="main" id="top">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰ Modules</button>
+      <span class="label" id="crumb">Continual Learning · Deep Dive</span>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    </div>
+
+    <div class="doc">
+      <header class="hero">
+        <div class="kicker">Deep Dive · Lesson III · Continual Learning · 2025–2026 · 12 Modules</div>
+        <h1>Continual Learning</h1>
+        <p class="standfirst">A model that learns after deployment without erasing what it knew. This deep dive treats the problem rigorously — what forgetting is, the one variable that predicts it, and the full 2025–2026 toolkit: orthogonal and null-space adapters, merging-as-learning, sparse memory, multi-timescale architectures (Nested Learning, Titans), test-time training, self-evolving models, agentic memory, and lifelong knowledge editing — separating the verified from the hyped throughout.</p>
+        <div class="meta">
+          <span class="chip">stability–plasticity</span>
+          <span class="chip">RL's Razor</span>
+          <span class="chip">sparse memory FT</span>
+          <span class="chip">Nested Learning</span>
+          <span class="chip">SEAL</span>
+          <span class="chip">AlphaEdit</span>
+        </div>
+      </header>
+
+      <!-- M0 -->
+      <section class="module" id="m0">
+        <div class="mod-head"><div class="eyebrow">Module 00 · Framing</div><h2>The problem &amp; the debate</h2></div>
+        <div class="prose">
+          <p>A deployed LLM has frozen weights. It spends the overwhelming majority of its compute at <em>inference</em> — and learns nothing from it. Every conversation, every corrected draft, every solved case evaporates except for whatever you stuff back into a prompt. <strong>Continual learning (CL)</strong> is the project of fixing this: updating a model over a stream of new data or experience such that it (a) acquires the new, (b) retains the old, and (c) ideally lets the two transfer. Lesson II Module 07 introduced the topic; this lesson is the deep dive.</p>
+          <h3>Two definitions you must keep separate</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Catastrophic forgetting</div><div class="def">Acquiring new tasks degrades performance on <em>past</em> ones. A failure of <strong>stability</strong>.</div></div>
+            <div class="defrow"><div class="term">Loss of plasticity</div><div class="def">After much continual training, the network loses the ability to learn <em>future</em> tasks at all. A failure of <strong>plasticity</strong>, and a distinct mechanism — recent theory (<a class="ref" href="https://arxiv.org/abs/2510.00304" target="_blank" rel="noopener">Barriers for Learning in an Evolving World, 2025</a>) shows fixing one can worsen the other.</div></div>
+          </div>
+          <p>The older literature conflated these. Treating them as one axis is why naive fixes backfire; the stability–plasticity dilemma is a genuine two-objective trade, not a single dial.</p>
+
+          <h3>The 2025–2026 debate: is CL the next paradigm?</h3>
+          <p>This is live and unresolved, and worth presenting as a debate rather than a settled answer.</p>
+          <ul>
+            <li><strong>Sutton &amp; Silver, "<a class="ref" href="https://storage.googleapis.com/deepmind-media/Era-of-Experience%20/The%20Era%20of%20Experience%20Paper.pdf" target="_blank" rel="noopener">Welcome to the Era of Experience</a>" (2025):</strong> the next leap comes from agents living in continuous streams of experience with <em>grounded</em> rewards (signals they measure themselves — cost, error rate, profit), not static human data.</li>
+            <li><strong>Dwarkesh Patel</strong> argues the absence of on-the-job learning is the core blocker to economic impact; <strong>Nathan Lambert ("<a class="ref" href="https://www.interconnects.ai/p/contra-dwarkesh-on-continual-learning" target="_blank" rel="noopener">Contra Dwarkesh</a>")</strong> counters that in-context learning + periodic fine-tuning may already suffice.</li>
+            <li><strong>Shunyu Yao, "<a class="ref" href="https://ysymyth.github.io/The-Second-Half/" target="_blank" rel="noopener">The Second Half</a>" (2025):</strong> now that RL generalizes, the bottleneck shifts from <em>solving</em> tasks to <em>defining and evaluating</em> them — which is exactly the CL evaluation problem of Module 01.</li>
+            <li><strong>a16z, "Why We Need Continual Learning" (2026):</strong> the "filing-cabinet fallacy" — infinite retrieval storage is not learning, because learning is <em>compression into parameters</em>. Frames a spectrum: context → modules (adapters/KV) → weight updates.</li>
+          </ul>
+
+          <div class="callout derive">
+            <div class="ctitle">The organizing split for this whole lesson</div>
+            <p>Every method below sits in one of two camps. <strong>Parametric</strong> CL changes weights (Modules 02–07, 09–10) — powerful, but forgetting is a real, unsolved problem it must actively fight. <strong>Non-parametric</strong> CL freezes weights and accumulates editable external memory (Module 08) — it <em>side-steps</em> forgetting rather than solving it, trading it for retrieval quality. The frontier is the hybrid: validated external memory distilled back into weights.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M1 -->
+      <section class="module" id="m1">
+        <div class="mod-head"><div class="eyebrow">Module 01 · Measurement</div><h2>Formalizing forgetting</h2></div>
+        <div class="prose">
+          <p>You cannot fight forgetting you cannot measure. CL evaluation runs a model over a sequence of tasks \(T_1,\dots,T_N\) and records the accuracy matrix \(a_{i,j}\) = performance on task \(j\) after training through task \(i\). From it come the standard metrics.</p>
+          <div class="eq"><span class="lbl">Backward &amp; forward transfer</span>\[ \mathrm{BWT} = \frac{1}{N-1}\sum_{j=1}^{N-1}\big(a_{N,j}-a_{j,j}\big), \qquad \mathrm{FWT} = \frac{1}{N-1}\sum_{j=2}^{N}\big(a_{j-1,j}-\bar a_{j}\big) \]</div>
+          <p>\(\mathrm{BWT}<0\) is forgetting (later training hurt earlier tasks); \(\mathrm{BWT}>0\) is the dream — backward transfer, where learning later <em>helped</em> earlier. \(\mathrm{FWT}>0\) means earlier learning helped a future task. The stability–plasticity trade is literally BWT vs the rate of new-task gain.</p>
+
+          <h3>LLM-specific axes: forgetting is not just task accuracy</h3>
+          <p>The key insight from the <strong>TRACE</strong> benchmark (<a class="ref" href="https://arxiv.org/abs/2310.06762" target="_blank" rel="noopener">2023</a>, still the standard) is that continual fine-tuning an LLM erodes things task accuracy never measures. TRACE tracks deltas in general ability, instruction-following, <em>and safety alignment</em> — a model can keep its benchmark scores while quietly losing its guardrails.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">GAD</div><div class="def">General Ability Delta — drift on held-out general benchmarks (MMLU, GSM8K) after continual training.</div></div>
+            <div class="defrow"><div class="term">IFD</div><div class="def">Instruction-Following Delta — erosion of instruction-following from narrow adaptation.</div></div>
+            <div class="defrow"><div class="term">SD</div><div class="def">Safety Delta — degradation of alignment/refusal behaviour. The most dangerous and least-watched form of forgetting.</div></div>
+          </div>
+          <div class="callout flag">
+            <div class="ctitle">An honestly open empirical question</div>
+            <p>Does scale reduce forgetting? Geometry and representation arguments say larger models sit in flatter, wider basins and forget less. But a careful empirical study (<a class="ref" href="https://arxiv.org/abs/2308.08747" target="_blank" rel="noopener">arXiv:2308.08747</a>, updated 2025) reports forgetting <em>intensifying</em> from 1B→7B under instruction tuning. The resolution is almost certainly setting-dependent (full-FT vs PEFT, instruction-tuning vs domain). Teach this as unresolved.</p>
+          </div>
+          <p>Reference anchors: the <a class="ref" href="https://dl.acm.org/doi/10.1145/3735633" target="_blank" rel="noopener">ACM Computing Surveys 2025 survey on CL of LLMs</a> (taxonomy: continual pre-training → instruction tuning → alignment) and its EMNLP 2025 tutorial.</p>
+        </div>
+      </section>
+
+      <!-- M2 -->
+      <section class="module" id="m2">
+        <div class="mod-head"><div class="eyebrow">Module 02 · The key result</div><h2>KL-to-base: the master variable</h2></div>
+        <div class="prose">
+          <p>If you remember one thing from this lesson, make it this. The single best predictor of how much a fine-tuning update forgets is <strong>how far it moves the model's output distribution from the base</strong>, measured in KL divergence. This connects directly to the KL leash of Lessons I–II — and it explains the most important empirical finding of 2025.</p>
+
+          <div class="case">
+            <div class="src">Verified · arXiv:2509.04259 (Sep 2025)</div>
+            <h5>RL's Razor — why RL forgets less than SFT</h5>
+            <p>At <em>matched</em> new-task performance, on-policy RL preserves prior capabilities far better than supervised fine-tuning. The mechanism: RL is implicitly biased toward the <strong>KL-minimal</strong> solution among all policies that solve the new task — it finds the way to be good at the new task that moves least from the base. Forgetting correlates tightly with KL-to-base, validated across LLMs and robotics.</p>
+          </div>
+          <div class="eq"><span class="lbl">The razor, informally</span>\[ \text{forgetting} \;\propto\; \mathrm{KL}\!\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{base}}(\cdot\mid x)\big) \qquad \text{and on-policy RL minimizes this implicitly} \]</div>
+
+          <h3>Why the SFT/RL asymmetry exists</h3>
+          <p>It is about the direction of the KL. SFT minimizes <strong>forward KL</strong> (cross-entropy to fixed targets), which is mode-covering and can push probability mass arbitrarily far to fit the labels. On-policy RL with a KL penalty effectively optimizes a <strong>reverse-KL</strong>-regularized objective, which is mode-seeking and stays near the base. Recent theory makes this precise: forward-KL drives a kind of "mass forgetting," reverse-KL avoids it. Two corollaries from 2025 work:</p>
+          <ul>
+            <li><strong>RL heals SFT's damage</strong> (<a class="ref" href="https://arxiv.org/abs/2509.12235" target="_blank" rel="noopener">arXiv:2509.12235</a>): out-of-distribution ability peaks <em>early</em> in SFT then declines; a subsequent RL phase restores what late SFT destroyed — but only from a bounded range of SFT checkpoints.</li>
+            <li><strong>RL touches few weights</strong> (<a class="ref" href="https://arxiv.org/abs/2505.11711" target="_blank" rel="noopener">arXiv:2505.11711</a>): PPO/DPO/SimPO meaningfully update only ~5–30% of parameters — a sparse subnetwork — structurally sparing pretrained knowledge. (Correlational, not yet proven causal.)</li>
+          </ul>
+          <div class="callout">
+            <div class="ctitle">The practical mitigation toolbox that follows</div>
+            <p>Everything that reduces forgetting reduces KL-to-base: a correctly-estimated reverse-KL penalty, targeted <strong>replay</strong> of old data, and <strong>weight-space averaging</strong> of the pre- and post-update models (a free, robust baseline since 2023). Caveat: the razor is established for <em>online</em> RL; off-policy DPO does not automatically inherit it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M3 -->
+      <section class="module" id="m3">
+        <div class="mod-head"><div class="eyebrow">Module 03 · Parameter-efficient CL</div><h2>Orthogonality &amp; null-space PEFT</h2></div>
+        <div class="prose">
+          <p>If forgetting is interference between updates, prevent the updates from interfering geometrically. This is the dominant PEFT-for-CL idea, and 2025 pushed it well past plain orthogonality. The unit is the LoRA adapter (Lesson I, Module 03); the question is how to place each task's adapter so it doesn't collide with the others or with the base.</p>
+          <h3>The progression of ideas</h3>
+          <div class="deftable">
+            <div class="defrow"><div class="term">O-LoRA (2023)</div><div class="def">The reference baseline: learn each task in a low-rank subspace <em>orthogonal</em> to all prior tasks' subspaces. Replay-free. Strict orthogonality is hard to scale to many tasks. <a class="ref" href="https://arxiv.org/abs/2310.14152" target="_blank" rel="noopener">2310.14152</a></div></div>
+            <div class="defrow"><div class="term">N-LoRA (2024)</div><div class="def">Reframes forgetting as parameter <em>collision</em> — overlapping nonzero entries — not angle. Promotes sparse, non-colliding subspaces; ~+2.9 pts over O-LoRA. <a class="ref" href="https://arxiv.org/abs/2410.10179" target="_blank" rel="noopener">2410.10179</a></div></div>
+            <div class="defrow"><div class="term">SD-LoRA (ICLR 2025)</div><div class="def">Decouples the <em>magnitude</em> and <em>direction</em> of LoRA components across tasks; yields a single merged model needing no task-ID at inference, rehearsal-free. Strongest peer-reviewed 2025 entry. <a class="ref" href="https://arxiv.org/abs/2501.13198" target="_blank" rel="noopener">2501.13198</a></div></div>
+            <div class="defrow"><div class="term">LoRA-Null (2025)</div><div class="def">Initializes the adapter in the <em>null space of input activations</em>, so early updates provably don't disturb pretrained knowledge. <a class="ref" href="https://arxiv.org/abs/2503.02659" target="_blank" rel="noopener">2503.02659</a></div></div>
+            <div class="defrow"><div class="term">OPLoRA (2025)</div><div class="def">SVD the frozen weight; confine updates to the orthogonal complement of the top-\(k\) singular subspaces — protecting the <em>dominant</em> directions that carry general ability. <a class="ref" href="https://arxiv.org/abs/2510.13003" target="_blank" rel="noopener">2510.13003</a></div></div>
+          </div>
+          <h3>The gradient-space cousin: null-space projection</h3>
+          <p>The same geometry applied to gradients rather than weights. Project each new task's gradient onto the subspace orthogonal to the span of inputs from previous tasks, so updates leave old input–output mappings untouched — the OGD → GPM lineage, now made cheap in PEFT and natural-gradient spaces.</p>
+          <div class="eq"><span class="lbl">Null-space / orthogonal-gradient update</span>\[ \tilde{g} = \big(I - P_{\text{old}}\big)\,g, \qquad P_{\text{old}} = \text{projection onto span of prior-task feature directions} \]</div>
+          <p>2025 instances: <strong>GORP</strong> (low-rank gradient projection, ACL 2025, <a class="ref" href="https://arxiv.org/abs/2507.02503" target="_blank" rel="noopener">2507.02503</a>), <strong>ONG</strong> (orthogonal natural gradient), and <strong>GNSP</strong> (<a class="ref" href="https://arxiv.org/abs/2507.19839" target="_blank" rel="noopener">2507.19839</a>, preserves vision-language cross-modal alignment). The advance here is engineering — making projection tractable at LLM scale — not new theory.</p>
+          <div class="callout flag">
+            <div class="ctitle">Reality check on this family</div>
+            <p>Solidly real and peer-reviewed: O-LoRA, N-LoRA, SD-LoRA. The main weakness across the board is <strong>benchmark narrowness</strong> — most report author-run numbers on small standard CL suites with limited independent replication, and many 2025 wins are in vision-language rather than text LLMs. Treat the <em>mechanism</em> (orthogonality + sparsity) as well-founded; treat specific leaderboard deltas as provisional.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M4 -->
+      <section class="module" id="m4">
+        <div class="mod-head"><div class="eyebrow">Module 04 · Weight-space</div><h2>Merging as a CL operator</h2></div>
+        <div class="prose">
+          <p>Lesson II Module 07 introduced model merging as composition. The 2025–2026 reframing is sharper: treat merging as the <em>continual-learning update rule itself</em> — keep one running merged model and fold each new task into it via weight-space arithmetic with interference control, at <strong>constant memory</strong> regardless of how many tasks arrive.</p>
+          <div class="eq"><span class="lbl">Merging as a CL step (task \(t\))</span>\[ \theta^{(t)} = \mathrm{Merge}\big(\theta^{(t-1)},\, \theta_{\text{base}} + \tau_t\big), \qquad \tau_t = \theta_{\text{ft},t}-\theta_{\text{base}} \]</div>
+          <h3>The diagnostic that tells you when it works</h3>
+          <p>A 2025 analysis (<a class="ref" href="https://arxiv.org/abs/2507.23311" target="_blank" rel="noopener">arXiv:2507.23311</a>) explains the failure mode precisely: linear interpolation of weights preserves the knowledge tasks <em>share</em> but degrades knowledge that is <em>unshared</em> (task-specific). So merging-as-CL works exactly to the extent tasks overlap — and the methods below are all attempts to protect the unshared part.</p>
+          <div class="cards">
+            <div class="card"><span class="tag">when to merge</span><h5>AIMMerging (EMNLP 2025)</h5><ul><li>Uses training-trajectory learning/forgetting signals to decide <em>when</em> to merge and how to weight the fusion.</li><li>Most credible "merging-as-CL" result; large relative transfer gains. <a href="https://arxiv.org/abs/2509.17348" target="_blank" rel="noopener">2509.17348</a></li></ul></div>
+            <div class="card"><span class="tag">localize</span><h5>Localize-and-Stitch (TMLR 2025)</h5><ul><li>Localize the ~1% of params holding a skill; stitch only those into the base.</li><li>Recovers &gt;99% single-task performance; supports continual skill composition. <a href="https://arxiv.org/abs/2408.13656" target="_blank" rel="noopener">2408.13656</a></li></ul></div>
+            <div class="card"><span class="tag">sparsify</span><h5>DARE/TIES successors</h5><ul><li>STAR (spectral truncation + nuclear-norm rescale, <a href="https://arxiv.org/abs/2502.10339" target="_blank" rel="noopener">2502.10339</a>); distribution-aware per-layer drop rates (<a href="https://arxiv.org/abs/2508.06163" target="_blank" rel="noopener">2508.06163</a>).</li><li>Genuine but marginal, benchmark-specific. No universal winner.</li></ul></div>
+            <div class="card"><span class="tag">sequential</span><h5>Orthogonal sequential merge</h5><ul><li>Project each new update onto the subspace orthogonal to existing merged updates; constant memory (<a href="https://arxiv.org/abs/2501.09522" target="_blank" rel="noopener">2501.09522</a>).</li><li>Ties the orthogonality theme (Module 03) into merging.</li></ul></div>
+          </div>
+          <div class="callout">
+            <div class="ctitle">The convergent principle</div>
+            <p>Across the whole merging literature the credible design is the same triple: <strong>interference minimization via orthogonality + sparsity/localization + a constant-memory running merge.</strong> Whether merging beats replay at LLM scale is still contested — but its zero-extra-GPU-hours economics make it the cheapest CL operator to try first.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M5 -->
+      <section class="module" id="m5">
+        <div class="mod-head"><div class="eyebrow">Module 05 · Architecture I</div><h2>Sparse memory &amp; modular nets</h2></div>
+        <div class="prose">
+          <p>Instead of constraining <em>how</em> you update a dense model, change the <em>architecture</em> so updates are naturally localized. Two threads: sparse addressable memory, and grow-and-route modular networks.</p>
+
+          <h3>Sparse memory finetuning — the strongest verified anti-forgetting result in this lesson</h3>
+          <p><strong>Memory layers</strong> (Meta, <a class="ref" href="https://arxiv.org/abs/2412.09764" target="_blank" rel="noopener">Memory Layers at Scale, 2024</a>) add a huge trainable key–value store with sparse product-key lookup: millions of slots, only top-\(k\) activated per token, so they add parameters <em>without adding FLOPs</em>. The 2025 insight is that this same sparse addressability is the perfect substrate for localized, low-interference writes.</p>
+          <div class="case">
+            <div class="src">Verified · arXiv:2510.15103 (Meta, Oct 2025)</div>
+            <h5>Continual Learning via Sparse Memory Finetuning</h5>
+            <p>Update <em>only</em> the memory slots most activated by new data <em>relative to</em> their pretraining activation (a TF-IDF-style ranking that targets genuinely new content). Because writes are sparse and addressed, they barely touch the dense backbone that holds general ability.</p>
+            <div class="stats">
+              <div class="stat"><div class="v">11%</div><div class="k">capability drop (sparse-mem)</div></div>
+              <div class="stat"><div class="v">71%</div><div class="k">drop (LoRA)</div></div>
+              <div class="stat"><div class="v">89%</div><div class="k">drop (full FT)</div></div>
+            </div>
+          </div>
+          <p>That gap — an 11% drop where full fine-tuning loses 89% — is the most empirically convincing demonstration in the lesson that <em>where</em> you write matters more than how much you regularize.</p>
+
+          <h3>Modular: grow experts, freeze old, route</h3>
+          <p>The other architectural lever turns forgetting into a routing/capacity problem: a frozen base plus small per-task modules with a router. By 2026 the MoE and LoRA-router families have largely merged.</p>
+          <ul>
+            <li><strong>LLaMA Pro — block expansion</strong> (ACL 2024, <a class="ref" href="https://arxiv.org/abs/2401.02415" target="_blank" rel="noopener">2401.02415</a>): insert new identity-initialized transformer blocks and tune <em>only</em> those, adding code/math skills with no degradation of general ability. The standout LLM-scale, production-relevant instance — zero forgetting by construction, bounded growth.</li>
+            <li><strong>MoE-for-CL:</strong> CL-MoE (CVPR 2025), router-free <strong>SEE</strong> (experts self-gate on OOD, avoiding router-retraining failure, <a class="ref" href="https://arxiv.org/abs/2504.06664" target="_blank" rel="noopener">2504.06664</a>), and R²MoE which prunes redundant experts to bound parameter growth — the recurring weakness of the whole "grow modules" family.</li>
+            <li><strong>LoRAMoE</strong> (ACL 2024): splits LoRA experts into knowledge-preservation vs task groups, explicitly targeting world-knowledge forgetting.</li>
+          </ul>
+          <div class="callout flag">
+            <div class="ctitle">Reality check</div>
+            <p>Best-verified: sparse memory finetuning, LLaMA Pro, CL-MoE, and the MoE-CL theory paper (<a class="ref" href="https://arxiv.org/abs/2406.16437" target="_blank" rel="noopener">2406.16437</a>, proves routing reduces interference). Biggest risks: a flood of near-identical "MoE-LoRA router for continual X" papers with thin deltas, and <strong>unbounded parameter growth</strong> only partly addressed by pruning.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M6 -->
+      <section class="module" id="m6">
+        <div class="mod-head"><div class="eyebrow">Module 06 · Architecture II</div><h2>Multi-timescale &amp; test-time</h2></div>
+        <div class="prose">
+          <p>The most ambitious 2025 direction rethinks the architecture around <em>time</em>: different components should learn at different rates — fast memory for the now, slow memory for the consolidated past — mirroring biological neuroplasticity. This reframes forgetting as a consequence of forcing one weight set to serve all timescales.</p>
+
+          <div class="case">
+            <div class="src">Verified · Google Research · NeurIPS 2025</div>
+            <h5>Nested Learning &amp; the "Hope" architecture</h5>
+            <p>Reframes a model as <em>multiple nested optimization problems</em> solved at once, each with its own update frequency. Two moves: (1) <strong>architecture ≡ optimizer</strong> — even momentum/Adam are recast as associative-memory modules compressing gradients, which can be made "deeper"; (2) a <strong>Continuum Memory System</strong> generalizing the transformer's binary short-term-attention / long-term-FFN split into a <em>spectrum</em> of modules each refreshing at a distinct cadence. <strong>Hope</strong> is a self-modifying recurrent proof-of-concept (an enhanced <em>Titans</em>) that can revise its own update rule, treating its weights as writable memory. New information is absorbed by fast modules without overwriting slow consolidated weights.</p>
+            <p><a href="https://research.google/blog/introducing-nested-learning-a-new-ml-paradigm-for-continual-learning/" target="_blank" rel="noopener">Google blog (Nov 2025)</a> · <a href="https://openreview.net/forum?id=nbMeRvNb7A" target="_blank" rel="noopener">OpenReview</a></p>
+          </div>
+          <div class="callout flag">
+            <div class="ctitle">Calibrating the claim</div>
+            <p>Real: a genuine NeurIPS 2025 Google paper with a coherent Titans → Hope lineage. But demonstrated at <strong>~1.3B params only</strong>; benchmark tables are not independently verified; "infinite self-refinement" is theoretical framing, not a deployed lifelong learner. Most valuable as a <em>unifying theoretical frame</em> (architecture = optimizer = nested memory) plus a small working demonstrator. Cite the blog/OpenReview — a stray arXiv ID circulating for it could not be verified.</p>
+          </div>
+
+          <h3>The lineage: test-time training (TTT)</h3>
+          <p>The idea underneath Hope is that <strong>weights can be updated during inference</strong> using a self-supervised loss from the current input — moving knowledge from context into parameters, on the fly.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">Titans (2025)</div><div class="def">A neural long-term-memory module that updates <em>its own weights in the forward pass</em> via a gradient "surprise" signal + momentum + adaptive forgetting; &gt;2M-token context. Direct predecessor of Hope. <a class="ref" href="https://arxiv.org/abs/2501.00663" target="_blank" rel="noopener">2501.00663</a></div></div>
+            <div class="defrow"><div class="term">TTT on ARC</div><div class="def">Per-instance LoRA at inference lifted an 8B model to ~53% on the ARC abstraction benchmark (near human-average ensembled) — the "real, not hype" data point for TTT. <a class="ref" href="https://arxiv.org/abs/2411.07279" target="_blank" rel="noopener">2411.07279</a></div></div>
+            <div class="defrow"><div class="term">Sleep-time compute</div><div class="def">Use idle time to "think" about a context offline — anticipate likely queries, precompute — so the model consolidates between interactions. ~5× less test-time compute for equal accuracy. <a class="ref" href="https://arxiv.org/abs/2504.13171" target="_blank" rel="noopener">2504.13171 (Letta, 2025)</a></div></div>
+          </div>
+          <p>The honest caveat: most TTT gains are <strong>task-conditioned and ephemeral</strong> (per-instance adaptation discarded after the query), and per-instance training is expensive. Forgetting on a <em>persistent</em> stream of TTT updates remains unsolved — which is exactly what Nested Learning's multi-timescale memory is trying to fix.</p>
+        </div>
+      </section>
+
+      <!-- M7 -->
+      <section class="module" id="m7">
+        <div class="mod-head"><div class="eyebrow">Module 07 · Closing the loop</div><h2>Self-evolving models</h2></div>
+        <div class="prose">
+          <p>Combine Lesson II's self-improvement loops with persistent weight updates and you get a model that <em>authors its own training</em>. This is the most striking 2025 result and also the one with the clearest unsolved obstacle.</p>
+          <div class="case">
+            <div class="src">Verified · MIT · NeurIPS 2025 · arXiv:2506.10943</div>
+            <h5>SEAL — Self-Adapting Language Models</h5>
+            <p>The model generates its own "self-edits" — natural-language directives specifying finetuning data, augmentations, and hyperparameters — which are applied as <em>real, persistent</em> gradient updates. An outer RL loop (ReST-EM-style) rewards self-edits by the downstream performance of the updated model: the model learns to produce edits that make it better.</p>
+            <div class="stats">
+              <div class="stat"><div class="v">32.7→47.0%</div><div class="k">knowledge incorporation</div></div>
+              <div class="stat"><div class="v">72.5%</div><div class="k">few-shot ARC (vs 0% in-context)</div></div>
+            </div>
+          </div>
+          <p>SEAL beat synthetic data authored by a stronger model (GPT-4.1) on knowledge incorporation — the cleanest demonstration that an LLM can improve <em>parametrically</em> from its own generated edits, not just in-context. The field consolidated fast around this: two independent "self-evolving agents" surveys appeared within weeks (<a class="ref" href="https://arxiv.org/abs/2507.21046" target="_blank" rel="noopener">2507.21046</a>, <a class="ref" href="https://arxiv.org/abs/2508.07407" target="_blank" rel="noopener">2508.07407</a>), organizing it by <em>what</em> evolves (weights / memory / tools), <em>when</em>, and <em>how</em>.</p>
+
+          <div class="callout derive">
+            <div class="ctitle">The binding constraint: model collapse</div>
+            <p>SEAL's authors flag it themselves — <em>"repeated self-edits can lead to catastrophic forgetting."</em> Any loop that trains on a model's own outputs without exogenous signal degrades: tails vanish, errors compound (Lesson II, Module 04). The citable rule, now theoretically grounded (<a class="ref" href="https://arxiv.org/abs/2502.18865" target="_blank" rel="noopener">2502.18865</a>): self-generated data must be <strong>curated to inject signal exogenous to the generator</strong> — a verifier, a separate rater, or human rewrites. Self-evolution is safe exactly when grounded by something the model cannot fake. This is why verifiable-reward RL (Lesson I, Module 06) and self-evolution are the same problem wearing different clothes.</p>
+          </div>
+
+          <h4>Experience over weights (the more deployable half)</h4>
+          <p>A parallel line keeps weights frozen and evolves <em>experience</em>: HER-style relabeling of failed agent trajectories for online LMs (ECHO; AgentHER), retrospective intrinsic rewards across episodes (RetroAgent), and workflow/"context-playbook" extraction from past trajectories. The repeated, robust finding across all of them: <strong>naive experience accumulation hurts</strong> — error propagation and misaligned replay degrade the agent. Curation and retrieval quality, not hoarding, are the lever. (These 2026 preprints are recent and largely unreviewed — flag before quoting numbers.)</p>
+        </div>
+      </section>
+
+      <!-- M8 -->
+      <section class="module" id="m8">
+        <div class="mod-head"><div class="eyebrow">Module 08 · Non-parametric CL</div><h2>Agent memory: learning in token space</h2></div>
+        <div class="prose">
+          <p>The pragmatic camp's bet: don't touch the weights at all. Accumulate an editable external memory and let the frozen model read from it — "continual learning in token space." It side-steps forgetting entirely (nothing is overwritten) at the cost of being bounded by retrieval quality, and it is what nearly every production system actually does today.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">MemGPT / Letta</div><div class="def">LLM-as-OS: the model pages data between its context window ("RAM") and an external store ("disk") and self-edits a core memory block. The most mature production embodiment; integrates sleep-time consolidation. <a class="ref" href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">2310.08560</a></div></div>
+            <div class="defrow"><div class="term">A-MEM (2025)</div><div class="def">Zettelkasten-style: each memory is a structured note; the system auto-links related notes and triggers <em>memory evolution</em> — adding a note revises existing linked ones. The closest external-memory analogue to true CL: old knowledge is actively revised. <a class="ref" href="https://arxiv.org/abs/2502.12110" target="_blank" rel="noopener">2502.12110</a></div></div>
+            <div class="defrow"><div class="term">Mem0 (2025)</div><div class="def">Production extract→update pipeline with explicit ADD / UPDATE / DELETE / NOOP operations to resolve contradictions and keep memory consistent over time. <a class="ref" href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener">2504.19413</a></div></div>
+            <div class="defrow"><div class="term">MemoryOS (2025)</div><div class="def">Three-tier short / mid / long-term hierarchy with heat-based promotion and decay — the agentic analogue of multi-timescale memory (Module 06). <a class="ref" href="https://arxiv.org/abs/2506.06326" target="_blank" rel="noopener">2506.06326</a></div></div>
+          </div>
+          <h4>The frontier within this camp: experience abstraction</h4>
+          <p>Storing raw transcripts is not learning; the 2025–2026 direction is <em>abstracting</em> experience into reusable procedures. <strong>Memento</strong> ("fine-tuning agents without fine-tuning LLMs", <a class="ref" href="https://arxiv.org/abs/2508.16153" target="_blank" rel="noopener">2508.16153</a>), ReasoningBank, and Agent Workflow Memory turn past trajectories into retrievable workflows — the genuine CL signal in token space. Surveys now organize the space as Storage → Reflection → Experience.</p>
+          <div class="callout flag">
+            <div class="ctitle">Reality check &amp; the production truth</div>
+            <p>Real and load-bearing: MemGPT/Letta, A-MEM, Mem0, experience abstraction. Oversold: most frameworks report <em>self-run</em> benchmarks vs weak baselines, and cross-system evaluation is immature (competing benchmarks — LoCoMo, MemBench — don't agree). The blunt production fact: <strong>most deployed frontier LLMs do not learn with unfrozen weights</strong>; "adaptation" is retrieval + prompt + periodic re-finetune. The cleanest real exception is Cursor's tab model using online RL on population-level accept/reject signals (Lesson I, Module 05) — reported, widely cited.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M9 -->
+      <section class="module" id="m9">
+        <div class="mod-head"><div class="eyebrow">Module 09 · Recipes</div><h2>Continual-pretraining recipes</h2></div>
+        <div class="prose">
+          <p>The most boring and most useful module: when you simply need to keep training a model on new data (a new domain, a new time period) without wrecking it, the schedule and replay matter more than any exotic method. The 2025 work here is unusually practical and largely peer-reviewed.</p>
+          <h3>The canonical recipe</h3>
+          <div class="flow">
+            <div class="step"><div class="n">1</div><div class="t">Re-warm + re-decay</div><div class="d">Warm the LR back up, train, decay again — matches from-scratch retraining far cheaper. But re-warming causes a transient forgetting spike.</div></div>
+            <div class="step"><div class="n">2</div><div class="t">Modest replay</div><div class="d">Mix a small fraction of old data. Small replay beats over-replaying; past a point, scaling model size beats more replay.</div></div>
+            <div class="step"><div class="n">3</div><div class="t">Budget with a law</div><div class="d">Use a CPT scaling law to pre-set the replay ratio and adapt-token budget for a target general-vs-domain balance.</div></div>
+          </div>
+          <p>Source anchors: the canonical re-warm/re-decay/replay study (<a class="ref" href="https://arxiv.org/abs/2403.08763" target="_blank" rel="noopener">2403.08763</a>) and the <strong>CPT scaling law</strong> (ICML 2025 oral, <a class="ref" href="https://arxiv.org/abs/2505.07796" target="_blank" rel="noopener">2505.07796</a>) that makes replay ratio a first-class, predictable variable.</p>
+          <h3>2025 schedule advances that avoid the re-warming penalty</h3>
+          <ul>
+            <li><strong>Infinite / constant LR</strong> (CoLLAs 2025 oral, <a class="ref" href="https://arxiv.org/abs/2503.02844" target="_blank" rel="noopener">2503.02844</a>): hold a high constant LR across the stream, with a short cooldown only when you need a deployable checkpoint — sidesteps the re-warming forgetting spike entirely.</li>
+            <li><strong>WSD cooldown dynamics</strong> (TMLR 2025, <a class="ref" href="https://arxiv.org/abs/2508.01483" target="_blank" rel="noopener">2508.01483</a>): the <em>shape</em> of the warmup-stable-decay cooldown induces a bias-variance trade; raising AdamW \(\beta_2\) during cooldown helps.</li>
+            <li><strong>WSM — decay-free via merging</strong> (<a class="ref" href="https://arxiv.org/abs/2507.17634" target="_blank" rel="noopener">2507.17634</a>): emulate LR decay by <em>averaging</em> stable-phase checkpoints instead of annealing — connecting straight back to merging (Module 04). (Single-team deltas; promising not settled.)</li>
+          </ul>
+          <div class="callout">
+            <div class="ctitle">Default that works</div>
+            <p>For domain-adaptive continual pretraining: prefer a WSD or infinite-LR schedule over repeated cosine to dodge re-warming forgetting; add ~a few percent replay of the original mix; size the replay ratio with the CPT scaling law rather than guessing. This is the lowest-risk, best-supported corner of the entire CL literature.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M10 -->
+      <section class="module" id="m10">
+        <div class="mod-head"><div class="eyebrow">Module 10 · Surgical updates</div><h2>Knowledge editing as CL</h2></div>
+        <div class="prose">
+          <p>The most surgical end of CL: change a <em>specific</em> fact — "the CEO of X is now Y" — by editing the weights that store it, ideally without retraining or side-effects. As a continual problem its defining difficulty is the <strong>batch-vs-sequential gap</strong>: methods that edit ~10K facts in one batch <em>collapse after a few hundred sequential edits</em>.</p>
+          <div class="deftable">
+            <div class="defrow"><div class="term">AlphaEdit (ICLR 2025)</div><div class="def">Before applying a locate-then-edit perturbation, project it onto the <em>null space of preserved knowledge</em> so it cannot disturb what you want to keep — the same null-space idea as Module 03, applied to editing. +36.7% avg; holds out to ~3,000 edits. Now the standard editing baseline. <a class="ref" href="https://arxiv.org/abs/2410.02355" target="_blank" rel="noopener">2410.02355</a></div></div>
+            <div class="defrow"><div class="term">WISE (NeurIPS 2024)</div><div class="def">Frozen main memory + an editable routed <em>side memory</em> + knowledge-sharding. Names the "impossible triangle": reliability vs generalization vs locality. <a class="ref" href="https://arxiv.org/abs/2405.14768" target="_blank" rel="noopener">2405.14768</a></div></div>
+            <div class="defrow"><div class="term">REVIVE (2026)</div><div class="def">Diagnoses collapse spectrally — general ability lives in the <em>dominant singular directions</em>, which repeated edits destroy — and filters edits to protect them; preserved to ~20K edits. Most rigorous 2026 account (not yet independently reproduced). <a class="ref" href="https://arxiv.org/abs/2601.11042" target="_blank" rel="noopener">2601.11042</a></div></div>
+          </div>
+          <div class="callout flag">
+            <div class="ctitle">The honest, sobering reality check</div>
+            <p>The field's strongest evidence is its documented <em>failures</em>: sequential collapse into gibberish; gradual edit-level overwrite; general-ability degradation on GSM8K/MMLU even while edit-success stays high. And the meta-finding from <strong>WikiBigEdit</strong> (500K real Wikidata edits, ICML 2025, <a class="ref" href="https://arxiv.org/abs/2503.05683" target="_blank" rel="noopener">2503.05683</a>): dedicated editing is often <em>matched or beaten by plain RAG and continual fine-tuning</em>. Lifelong editing has pushed collapse from ~250 to tens of thousands of edits — but "edit forever without degradation" is unachieved, and a skeptical camp argues it may be the wrong paradigm versus just retrieving or replaying.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- M11 -->
+      <section class="module" id="m11">
+        <div class="mod-head"><div class="eyebrow">Module 11 · Synthesis</div><h2>Synthesis &amp; open problems</h2></div>
+        <div class="prose">
+          <h3>The four threads that run through everything</h3>
+          <ol>
+            <li><strong>One mechanism, many disguises: interference minimization.</strong> Orthogonality and null-space projection appear in adapters (O-LoRA, OPLoRA, LoRA-Null), merging (orthogonal sequential merge), editing (AlphaEdit), and gradient methods (GPM/GORP/GNSP). If you understand "project the update off the directions that matter," you understand half the field.</li>
+            <li><strong>KL-to-base is the master variable.</strong> It links RL's Razor, forward-vs-reverse-KL theory, weight-space averaging, and the whole "stay near the base" instinct. Less distribution shift ⇒ less forgetting.</li>
+            <li><strong>Where you write beats how hard you regularize.</strong> Sparse memory finetuning's 11%-vs-89% result and block expansion both win by <em>localizing</em> updates architecturally rather than constraining a dense update.</li>
+            <li><strong>Self-generated learning needs an exogenous anchor.</strong> SEAL, online RL, and agent-experience loops all collapse without a verifier or real-world signal the model cannot fake — the same lesson as verifiable-reward RL.</li>
+          </ol>
+
+          <h3>Genuinely open problems</h3>
+          <ul>
+            <li><strong>Does scale help or hurt forgetting?</strong> Contested (Module 01) — geometry says less, some instruction-tuning evidence says more. Setting-dependent, unresolved.</li>
+            <li><strong>Continual learning without collapse.</strong> How far can a model bootstrap before an external signal becomes mandatory? No theoretical limit is known.</li>
+            <li><strong>Verifiers for unverifiable domains.</strong> The CL flywheel needs a reward; most valuable real tasks (drafting, research, judgement) lack a clean checker. Robust learned verifiers are the bottleneck.</li>
+            <li><strong>The hybrid.</strong> Distilling validated <em>external</em> memory (Module 08) back into <em>weights</em> (Modules 02–07) — getting the no-forgetting safety of token space and the compression of parameters — is the open frontier everyone is circling.</li>
+            <li><strong>Loss of plasticity at long horizons.</strong> Distinct from forgetting (Module 00) and far less studied; the real barrier to truly lifelong systems.</li>
+          </ul>
+
+          <div class="callout derive">
+            <div class="ctitle">A practical stance for a team building today</div>
+            <p>For knowledge that changes: retrieval + agent memory (Module 08), not weight edits. For new <em>skills/behaviour</em>: prefer on-policy RL over SFT when you can (Module 02), keep updates in orthogonal LoRA adapters and merge (Modules 03–04), and reach for sparse-memory or block-expansion architectures if you control the model (Module 05). For domain shift: the WSD/infinite-LR + replay recipe (Module 09). Treat self-evolution (Module 07) as powerful but requiring a hard verifier in the loop. And measure GAD/IFD/SD, not just task accuracy (Module 01) — the forgetting that hurts most is the kind you weren't watching.</p>
+          </div>
+
+          <h3>Glossary</h3>
+          <div class="glossary">
+            <div class="g"><dt>Catastrophic forgetting</dt><dd>New learning degrades old tasks; a stability failure.</dd></div>
+            <div class="g"><dt>Loss of plasticity</dt><dd>Inability to learn <em>future</em> tasks after much CL; distinct from forgetting.</dd></div>
+            <div class="g"><dt>BWT / FWT</dt><dd>Backward / forward transfer — effect of later learning on past / earlier learning on future tasks.</dd></div>
+            <div class="g"><dt>GAD / IFD / SD</dt><dd>General-ability / instruction-following / safety deltas (TRACE).</dd></div>
+            <div class="g"><dt>RL's Razor</dt><dd>On-policy RL forgets less by finding the KL-minimal task solution.</dd></div>
+            <div class="g"><dt>Forward / reverse KL</dt><dd>Mode-covering (SFT) vs mode-seeking (RL+KL) divergence directions.</dd></div>
+            <div class="g"><dt>Null-space projection</dt><dd>Confine updates to directions orthogonal to preserved knowledge.</dd></div>
+            <div class="g"><dt>Task vector</dt><dd>\(\theta_{\text{ft}}-\theta_{\text{base}}\); unit of merging-as-CL.</dd></div>
+            <div class="g"><dt>Sparse memory FT</dt><dd>Update only the most newly-activated memory slots; ~11% forgetting.</dd></div>
+            <div class="g"><dt>Block expansion</dt><dd>Insert + train new identity-init layers; zero-forgetting by construction.</dd></div>
+            <div class="g"><dt>Nested Learning</dt><dd>Model as nested optimizers at multiple update frequencies (architecture ≡ optimizer).</dd></div>
+            <div class="g"><dt>Titans / TTT</dt><dd>Update (some) weights at inference from a self-supervised surprise signal.</dd></div>
+            <div class="g"><dt>Sleep-time compute</dt><dd>Consolidate / precompute over context during idle time.</dd></div>
+            <div class="g"><dt>SEAL</dt><dd>Model generates its own persistent self-edits, rewarded by an RL outer loop.</dd></div>
+            <div class="g"><dt>Model collapse</dt><dd>Degradation from training on un-grounded self-generated data.</dd></div>
+            <div class="g"><dt>Agent memory</dt><dd>External editable store (MemGPT/A-MEM/Mem0); CL in token space.</dd></div>
+            <div class="g"><dt>Batch-vs-sequential gap</dt><dd>Editing methods that survive batches collapse under streamed edits.</dd></div>
+          </div>
+
+          <h3>Key references (verified, foreground these)</h3>
+          <ul class="resources">
+            <li><a href="https://arxiv.org/abs/2509.04259" target="_blank" rel="noopener">RL's Razor — RL forgets less than SFT (2025)</a> <span class="desc">— the master-variable result.</span></li>
+            <li><a href="https://arxiv.org/abs/2510.15103" target="_blank" rel="noopener">Continual Learning via Sparse Memory Finetuning (Meta, 2025)</a> <span class="desc">— 11% vs 89% forgetting.</span></li>
+            <li><a href="https://research.google/blog/introducing-nested-learning-a-new-ml-paradigm-for-continual-learning/" target="_blank" rel="noopener">Nested Learning &amp; Hope (Google, NeurIPS 2025)</a> <span class="desc">— multi-timescale memory.</span></li>
+            <li><a href="https://arxiv.org/abs/2501.00663" target="_blank" rel="noopener">Titans — learning to memorize at test time (2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2506.10943" target="_blank" rel="noopener">SEAL — Self-Adapting LMs (MIT, NeurIPS 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2504.13171" target="_blank" rel="noopener">Sleep-time Compute (Letta, 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2501.13198" target="_blank" rel="noopener">SD-LoRA (ICLR 2025)</a> · <a href="https://arxiv.org/abs/2410.10179" target="_blank" rel="noopener">N-LoRA</a> · <a href="https://arxiv.org/abs/2310.14152" target="_blank" rel="noopener">O-LoRA</a></li>
+            <li><a href="https://arxiv.org/abs/2509.17348" target="_blank" rel="noopener">AIMMerging (EMNLP 2025)</a> · <a href="https://arxiv.org/abs/2408.13656" target="_blank" rel="noopener">Localize-and-Stitch (TMLR 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2401.02415" target="_blank" rel="noopener">LLaMA Pro — block expansion (ACL 2024)</a> · <a href="https://arxiv.org/abs/2412.09764" target="_blank" rel="noopener">Memory Layers at Scale (Meta, 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2410.02355" target="_blank" rel="noopener">AlphaEdit (ICLR 2025)</a> · <a href="https://arxiv.org/abs/2503.05683" target="_blank" rel="noopener">WikiBigEdit (ICML 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2505.07796" target="_blank" rel="noopener">CPT scaling law (ICML 2025)</a> · <a href="https://arxiv.org/abs/2503.02844" target="_blank" rel="noopener">Infinite LR (CoLLAs 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2502.12110" target="_blank" rel="noopener">A-MEM (2025)</a> · <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT (2023)</a> · <a href="https://dl.acm.org/doi/10.1145/3735633" target="_blank" rel="noopener">CL-of-LLMs survey (ACM CSUR 2025)</a></li>
+            <li><a href="https://storage.googleapis.com/deepmind-media/Era-of-Experience%20/The%20Era%20of%20Experience%20Paper.pdf" target="_blank" rel="noopener">Era of Experience (Silver &amp; Sutton, 2025)</a> · <a href="https://ysymyth.github.io/The-Second-Half/" target="_blank" rel="noopener">The Second Half (Yao, 2025)</a></li>
+          </ul>
+
+          <div class="endnote">
+            <p><strong>On sourcing &amp; honesty.</strong> This lesson foregrounds peer-reviewed and well-replicated results (RL's Razor, sparse memory finetuning, SEAL, AlphaEdit, the CPT recipes, TRACE) and explicitly flags work that is recent-preprint, single-team, or self-benchmarked (Nested Learning's scale, REVIVE/UltraEdit edit counts, 2026-prefix arXiv IDs, agent-memory vendor benchmarks). Where the field genuinely disagrees — does scale reduce forgetting; does editing beat RAG; weights vs memory — the disagreement is presented rather than resolved. Verify any specific number against the primary source before external use. Built for the Adjunct team · Lesson III of the post-training series.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nav = document.getElementById('nav');
+  const links = Array.from(nav.querySelectorAll('a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const crumb = document.getElementById('crumb');
+  const progress = document.getElementById('progress');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        const active = links.find(a => a.getAttribute('href') === '#' + id);
+        if (active) crumb.textContent = active.textContent.replace(/^\d+\s*/, '').trim();
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+  function updateProgress() {
+    const h = document.documentElement;
+    progress.style.width = Math.min(100, Math.max(0, (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100)) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menuToggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) sidebar.classList.remove('open'); });
+</script>
+</body>
+</html>
