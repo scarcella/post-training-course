@@ -10,10 +10,11 @@
 <script>
   window.MathJax = {
     tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
-    svg: { fontCache: 'global' }
+    chtml: { fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2' },
+    options: { renderActions: { addMenu: [] } }
   };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
 <style>
   :root {
     --canvas: #e4e2dd;
@@ -196,6 +197,10 @@
   }
   @media (max-width: 520px) { .topbar { padding: 0.6rem 1.2rem; } .progress-track { display: none; } }
 </style>
+<link rel="stylesheet" href="/annotator.css" />
+<script src="https://cdn.jsdelivr.net/npm/rangy@1.3.2/lib/rangy-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rangy@1.3.2/lib/rangy-classapplier.min.js"></script>
+<script defer src="/annotator.js"></script>
 </head>
 <body>
 <div class="shell">
