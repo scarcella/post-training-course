@@ -255,7 +255,7 @@
           <h4>Notation used throughout</h4>
           <div class="deftable">
             <div class="defrow"><div class="term">\( x, y \)</div><div class="def">Prompt (context) and response (completion); each a sequence of tokens.</div></div>
-            <div class="defrow"><div class="term">\( \pi_\theta \)</div><div class="def">The policy — the model being trained, parameterized by \( \theta \). \( \pi_\theta(y\mid x)=\prod_t \pi_\theta(y_t\mid x,y_{<t}) \).</div></div>
+            <div class="defrow"><div class="term">\( \pi_\theta \)</div><div class="def">The policy — the model being trained, parameterized by \( \theta \). \( \pi_\theta(y\mid x)=\prod_t \pi_\theta(y_t\mid x,y_{&lt;t}) \).</div></div>
             <div class="defrow"><div class="term">\( \pi_{\text{ref}} \)</div><div class="def">A frozen reference policy (usually the SFT checkpoint) used for KL regularization.</div></div>
             <div class="defrow"><div class="term">\( r(x,y) \)</div><div class="def">A scalar reward for a completion — from a learned reward model or a programmatic verifier.</div></div>
             <div class="defrow"><div class="term">\( \beta \)</div><div class="def">KL / temperature coefficient controlling deviation from \( \pi_{\text{ref}} \).</div></div>
@@ -286,12 +286,12 @@
         <div class="mod-head"><div class="eyebrow">Module 02 · Foundations</div><h2>The autoregressive objective</h2></div>
         <div class="prose">
           <p>Every method here is a modification of one quantity: the log-likelihood the base model already optimizes. An autoregressive LM factorizes a sequence and is trained to maximize the conditional log-probability of each next token.</p>
-          <div class="eq"><span class="lbl">Autoregressive log-likelihood</span>\[ \log \pi_\theta(y\mid x) \;=\; \sum_{t=1}^{|y|} \log \pi_\theta\!\left(y_t \mid x, y_{<t}\right) \]</div>
+          <div class="eq"><span class="lbl">Autoregressive log-likelihood</span>\[ \log \pi_\theta(y\mid x) \;=\; \sum_{t=1}^{|y|} \log \pi_\theta\!\left(y_t \mid x, y_{&lt;t}\right) \]</div>
           <p>Supervised fine-tuning is exactly negative log-likelihood on curated \((x,y)\) pairs — i.e. token-level cross-entropy, with the loss masked so it applies only to the completion tokens, not the prompt.</p>
-          <div class="eq"><span class="lbl">SFT objective (masked cross-entropy)</span>\[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{(x,y)\sim \mathcal{D}}\!\left[\sum_{t} \log \pi_\theta\!\left(y_t \mid x, y_{<t}\right)\right] \]</div>
+          <div class="eq"><span class="lbl">SFT objective (masked cross-entropy)</span>\[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{(x,y)\sim \mathcal{D}}\!\left[\sum_{t} \log \pi_\theta\!\left(y_t \mid x, y_{&lt;t}\right)\right] \]</div>
           <p>This single equation is the floor everything builds on. The preference and RL objectives in later modules are this likelihood, <em>reweighted</em> by a signal of quality — by a preference label (DPO), by an advantage (PPO/GRPO). Seeing them as reweighted likelihoods is the cleanest mental model.</p>
           <h4>Why pure imitation has a ceiling</h4>
-          <p>MLE on demonstrations can only push mass toward sequences it is shown; it cannot discover better sequences, and it inherits any error in the target distribution (this is why distillation is capped by its teacher — Module 03). It also suffers <em>exposure bias</em>: trained on ground-truth prefixes \(y_{<t}\), but at inference it conditions on its own samples. Preference and RL methods exist precisely to optimize a model on <em>its own</em> generations against a quality signal — the on-policy idea formalized in Module 05.</p>
+          <p>MLE on demonstrations can only push mass toward sequences it is shown; it cannot discover better sequences, and it inherits any error in the target distribution (this is why distillation is capped by its teacher — Module 03). It also suffers <em>exposure bias</em>: trained on ground-truth prefixes \(y_{&lt;t}\), but at inference it conditions on its own samples. Preference and RL methods exist precisely to optimize a model on <em>its own</em> generations against a quality signal — the on-policy idea formalized in Module 05.</p>
         </div>
       </section>
 
@@ -363,8 +363,8 @@
       <section class="module" id="m5">
         <div class="mod-head"><div class="eyebrow">Module 05 · Family 3</div><h2>Policy-gradient RL: PPO → GRPO</h2></div>
         <div class="prose">
-          <p>When the quality signal is a scalar reward on sampled generations — and especially when correctness is verifiable — we optimize the KL-regularized objective by sampling. Frame generation as a token-level MDP: state \(=(x,y_{<t})\), action \(=y_t\), policy \(=\pi_\theta\). The policy-gradient estimator scales the log-prob gradient by an <em>advantage</em> \(\hat{A}\).</p>
-          <div class="eq"><span class="lbl">Policy gradient (REINFORCE form)</span>\[ \nabla_\theta J(\theta) = \mathbb{E}\big[\hat{A}\,\nabla_\theta \log \pi_\theta(y_t\mid x,y_{<t})\big] \]</div>
+          <p>When the quality signal is a scalar reward on sampled generations — and especially when correctness is verifiable — we optimize the KL-regularized objective by sampling. Frame generation as a token-level MDP: state \(=(x,y_{&lt;t})\), action \(=y_t\), policy \(=\pi_\theta\). The policy-gradient estimator scales the log-prob gradient by an <em>advantage</em> \(\hat{A}\).</p>
+          <div class="eq"><span class="lbl">Policy gradient (REINFORCE form)</span>\[ \nabla_\theta J(\theta) = \mathbb{E}\big[\hat{A}\,\nabla_\theta \log \pi_\theta(y_t\mid x,y_{&lt;t})\big] \]</div>
 
           <h3>PPO: trust-region via clipping</h3>
           <p>Vanilla policy gradient is high-variance and unstable under large updates. <a class="ref" href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">PPO (Schulman et al., 2017)</a> constrains each step by clipping the importance ratio \( \rho_t = \frac{\pi_\theta}{\pi_{\theta_{\text{old}}}} \), preventing the update from moving too far off the data-collecting policy.</p>
