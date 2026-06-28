@@ -12,6 +12,16 @@ const ANNOTATIONS_FILE = path.join(ROOT, 'course.annotations.json');
 const CHATS_DIR = path.join(ROOT, '.chats');
 const PORT = process.env.PORT || 4173;
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Claude Code's --session-id requires a bare UUID; our annotation ids are
+// `anno-<uuid>`. Resolve the UUID to use as the session key.
+function sessionIdFor(anno, annotationId) {
+  if (anno?.sessionId && UUID_RE.test(anno.sessionId)) return anno.sessionId;
+  const stripped = (annotationId || '').replace(/^anno-/, '');
+  return UUID_RE.test(stripped) ? stripped : null;
+}
+
 async function loadAnnotations() {
   if (!existsSync(ANNOTATIONS_FILE)) {
     return { '@context': 'http://www.w3.org/ns/anno.jsonld', items: [] };
@@ -26,6 +36,20 @@ async function saveAnnotations(doc) {
 if (!existsSync(CHATS_DIR)) await mkdir(CHATS_DIR, { recursive: true });
 
 const app = express();
+
+// Reject cross-origin mutating requests: a malicious page in another tab
+// could otherwise POST to localhost and drive Claude to edit files. Same-origin
+// browser POSTs send a matching Origin; tools like curl send none (allowed).
+const ALLOWED_ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
+app.use((req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD') return next();
+  const origin = req.get('origin');
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+    return res.status(403).json({ error: 'cross-origin request blocked' });
+  }
+  next();
+});
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(ROOT, { index: COURSE_HTML, extensions: ['html'] }));
 
@@ -37,9 +61,13 @@ app.post('/annotations', async (req, res) => {
   const incoming = req.body;
   if (!incoming || !incoming.target) return res.status(400).json({ error: 'missing target' });
   const doc = await loadAnnotations();
-  const id = incoming.id ?? `anno-${randomUUID()}`;
-  const created = incoming.created ?? new Date().toISOString();
-  const next = { id, type: 'Annotation', created, ...incoming };
+  const existing = incoming.id ? doc.items.find((a) => a.id === incoming.id) : null;
+  const uuid = randomUUID();
+  const id = incoming.id ?? `anno-${uuid}`;
+  const created = existing?.created ?? incoming.created ?? new Date().toISOString();
+  const sessionId = existing?.sessionId ?? incoming.sessionId ?? sessionIdFor(null, id) ?? uuid;
+  // Server-assigned fields win over the client body.
+  const next = { ...incoming, id, type: 'Annotation', created, sessionId };
   const idx = doc.items.findIndex((a) => a.id === id);
   if (idx >= 0) doc.items[idx] = next;
   else doc.items.push(next);
@@ -71,6 +99,11 @@ app.post('/chats/:id', async (req, res) => {
   const quoted = anno?.target?.selector?.find((s) => s.type === 'TextQuoteSelector')?.exact ?? '';
   const userComment = anno?.body?.find((b) => b.purpose === 'commenting')?.value ?? '';
 
+  const sessionId = sessionIdFor(anno, annotationId);
+  if (!sessionId) {
+    return res.status(400).json({ error: 'no valid session id for this annotation' });
+  }
+
   const chatFile = path.join(CHATS_DIR, `${annotationId}.jsonl`);
   const isFirstTurn = !existsSync(chatFile);
 
@@ -95,11 +128,16 @@ app.post('/chats/:id', async (req, res) => {
     Connection: 'keep-alive',
   });
 
-  const sessionFlag = isFirstTurn ? ['--session-id', annotationId] : ['--resume', annotationId];
+  const sessionFlag = isFirstTurn ? ['--session-id', sessionId] : ['--resume', sessionId];
+  // Force subscription/credit-pool auth: a stray ANTHROPIC_API_KEY would win in
+  // headless `-p` mode and silently bill the metered API instead. (Set
+  // USE_API_KEY=1 to opt back in.)
+  const childEnv = { ...process.env };
+  if (!process.env.USE_API_KEY) delete childEnv.ANTHROPIC_API_KEY;
   const child = spawn(
     'claude',
     [...sessionFlag, '-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', prompt],
-    { cwd: ROOT },
+    { cwd: ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] }, // ignore stdin -> no 3s wait
   );
 
   await writeFile(chatFile, '', { flag: 'a' });
